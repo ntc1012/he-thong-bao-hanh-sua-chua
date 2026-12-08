@@ -1,0 +1,7 @@
+# Minh họa đăng nhập
+
+Tài nguyên `frontend/public/images/repair-technician.png` được tạo bằng công cụ image_gen tích hợp cho bố cục đăng nhập, đăng ký. Đây là minh họa trang trí, không mô tả nhân sự hoặc cơ sở sửa chữa thực tế. Màu sắc kế thừa hệ thống navy và xanh hiện có. Ảnh mẫu người dùng chỉ định bố cục khung giữa trang, minh họa trái và biểu mẫu phải; không sao chép thương hiệu hoặc nội dung yoga.
+
+## Prompt nguyên bản
+
+Create one polished editorial flat illustration asset for the left panel of a Vietnamese device repair service login screen. Portrait aspect 4:5. A friendly adult technician wearing a blue work shirt seated at a tidy workbench repairing an open laptop, small precision tools and a spare screen on the bench, one simple shelving unit. Strong clean flat color shapes and confident crisp dark outlines, contemporary professional vector-like editorial illustration, restrained detail, no sketch or hand-drawn texture, no gradients, no 3D. Palette strictly deep navy #152b48, royal blue #205ace, soft powder blue #d6e5ff, off-white #f2f5fa with subtle natural skin tones. Solid powder-blue background #d6e5ff, entire scene comfortably inside frame with margin around subject, balanced portrait composition. This is artwork only, not a screenshot or website mockup. No text, no letters, no logos, no UI or borders. Save the generated image for use as a local project web asset.

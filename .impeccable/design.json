@@ -1,0 +1,593 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T07:40:27.797Z",
+  "title": "Design System: Trạm sửa chữa",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.0267 262.12)",
+          "oklch(27% 0.0587 262.12)",
+          "oklch(39% 0.0907 262.12)",
+          "oklch(51% 0.1200 262.12)",
+          "oklch(63% 0.1200 262.12)",
+          "oklch(75% 0.1200 262.12)",
+          "oklch(87% 0.0624 262.12)",
+          "oklch(95% 0.0240 262.12)"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "primary hover",
+        "tonalRamp": [
+          "oklch(15% 0.0267 262.03)",
+          "oklch(27% 0.0587 262.03)",
+          "oklch(39% 0.0907 262.03)",
+          "oklch(51% 0.1200 262.03)",
+          "oklch(63% 0.1200 262.03)",
+          "oklch(75% 0.1200 262.03)",
+          "oklch(87% 0.0624 262.03)",
+          "oklch(95% 0.0240 262.03)"
+        ]
+      },
+      "primary-active": {
+        "role": "primary",
+        "displayName": "primary active",
+        "tonalRamp": [
+          "oklch(15% 0.0267 262.22)",
+          "oklch(27% 0.0587 262.22)",
+          "oklch(39% 0.0907 262.22)",
+          "oklch(51% 0.1200 262.22)",
+          "oklch(63% 0.1200 262.22)",
+          "oklch(75% 0.1200 262.22)",
+          "oklch(87% 0.0624 262.22)",
+          "oklch(95% 0.0240 262.22)"
+        ]
+      },
+      "navy": {
+        "role": "primary",
+        "displayName": "navy",
+        "tonalRamp": [
+          "oklch(15% 0.0134 255.98)",
+          "oklch(27% 0.0296 255.98)",
+          "oklch(39% 0.0457 255.98)",
+          "oklch(51% 0.0605 255.98)",
+          "oklch(63% 0.0605 255.98)",
+          "oklch(75% 0.0605 255.98)",
+          "oklch(87% 0.0314 255.98)",
+          "oklch(95% 0.0121 255.98)"
+        ]
+      },
+      "nav-active": {
+        "role": "primary",
+        "displayName": "nav active",
+        "tonalRamp": [
+          "oklch(15% 0.0267 259.02)",
+          "oklch(27% 0.0587 259.02)",
+          "oklch(39% 0.0907 259.02)",
+          "oklch(51% 0.1200 259.02)",
+          "oklch(63% 0.1200 259.02)",
+          "oklch(75% 0.1200 259.02)",
+          "oklch(87% 0.0624 259.02)",
+          "oklch(95% 0.0240 259.02)"
+        ]
+      },
+      "nav-hover": {
+        "role": "primary",
+        "displayName": "nav hover",
+        "tonalRamp": [
+          "oklch(15% 0.0160 254.79)",
+          "oklch(27% 0.0353 254.79)",
+          "oklch(39% 0.0545 254.79)",
+          "oklch(51% 0.0721 254.79)",
+          "oklch(63% 0.0721 254.79)",
+          "oklch(75% 0.0721 254.79)",
+          "oklch(87% 0.0375 254.79)",
+          "oklch(95% 0.0144 254.79)"
+        ]
+      },
+      "nav-text": {
+        "role": "primary",
+        "displayName": "nav text",
+        "tonalRamp": [
+          "oklch(15% 0.0064 256.49)",
+          "oklch(27% 0.0140 256.49)",
+          "oklch(39% 0.0216 256.49)",
+          "oklch(51% 0.0286 256.49)",
+          "oklch(63% 0.0286 256.49)",
+          "oklch(75% 0.0286 256.49)",
+          "oklch(87% 0.0149 256.49)",
+          "oklch(95% 0.0057 256.49)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "canvas",
+        "tonalRamp": [
+          "oklch(15% 0.0016 260.73)",
+          "oklch(27% 0.0036 260.73)",
+          "oklch(39% 0.0056 260.73)",
+          "oklch(51% 0.0074 260.73)",
+          "oklch(63% 0.0074 260.73)",
+          "oklch(75% 0.0074 260.73)",
+          "oklch(87% 0.0039 260.73)",
+          "oklch(95% 0.0015 260.73)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "surface",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.88)",
+          "oklch(27% 0.0000 89.88)",
+          "oklch(39% 0.0000 89.88)",
+          "oklch(51% 0.0000 89.88)",
+          "oklch(63% 0.0000 89.88)",
+          "oklch(75% 0.0000 89.88)",
+          "oklch(87% 0.0000 89.88)",
+          "oklch(95% 0.0000 89.88)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "text",
+        "tonalRamp": [
+          "oklch(15% 0.0112 259.06)",
+          "oklch(27% 0.0245 259.06)",
+          "oklch(39% 0.0379 259.06)",
+          "oklch(51% 0.0502 259.06)",
+          "oklch(63% 0.0502 259.06)",
+          "oklch(75% 0.0502 259.06)",
+          "oklch(87% 0.0261 259.06)",
+          "oklch(95% 0.0100 259.06)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "muted",
+        "tonalRamp": [
+          "oklch(15% 0.0085 259.38)",
+          "oklch(27% 0.0188 259.38)",
+          "oklch(39% 0.0291 259.38)",
+          "oklch(51% 0.0385 259.38)",
+          "oklch(63% 0.0385 259.38)",
+          "oklch(75% 0.0385 259.38)",
+          "oklch(87% 0.0200 259.38)",
+          "oklch(95% 0.0077 259.38)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "line",
+        "tonalRamp": [
+          "oklch(15% 0.0032 254.61)",
+          "oklch(27% 0.0070 254.61)",
+          "oklch(39% 0.0109 254.61)",
+          "oklch(51% 0.0144 254.61)",
+          "oklch(63% 0.0144 254.61)",
+          "oklch(75% 0.0144 254.61)",
+          "oklch(87% 0.0075 254.61)",
+          "oklch(95% 0.0029 254.61)"
+        ]
+      },
+      "input-line": {
+        "role": "neutral",
+        "displayName": "input line",
+        "tonalRamp": [
+          "oklch(15% 0.0051 254.41)",
+          "oklch(27% 0.0111 254.41)",
+          "oklch(39% 0.0172 254.41)",
+          "oklch(51% 0.0227 254.41)",
+          "oklch(63% 0.0227 254.41)",
+          "oklch(75% 0.0227 254.41)",
+          "oklch(87% 0.0118 254.41)",
+          "oklch(95% 0.0045 254.41)"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "focus",
+        "tonalRamp": [
+          "oklch(15% 0.0267 261.80)",
+          "oklch(27% 0.0587 261.80)",
+          "oklch(39% 0.0907 261.80)",
+          "oklch(51% 0.1200 261.80)",
+          "oklch(63% 0.1200 261.80)",
+          "oklch(75% 0.1200 261.80)",
+          "oklch(87% 0.0624 261.80)",
+          "oklch(95% 0.0240 261.80)"
+        ]
+      },
+      "selected": {
+        "role": "neutral",
+        "displayName": "selected",
+        "tonalRamp": [
+          "oklch(15% 0.0036 262.75)",
+          "oklch(27% 0.0079 262.75)",
+          "oklch(39% 0.0121 262.75)",
+          "oklch(51% 0.0161 262.75)",
+          "oklch(63% 0.0161 262.75)",
+          "oklch(75% 0.0161 262.75)",
+          "oklch(87% 0.0084 262.75)",
+          "oklch(95% 0.0032 262.75)"
+        ]
+      },
+      "received-text": {
+        "role": "secondary",
+        "displayName": "received text",
+        "tonalRamp": [
+          "oklch(15% 0.0225 257.54)",
+          "oklch(27% 0.0496 257.54)",
+          "oklch(39% 0.0766 257.54)",
+          "oklch(51% 0.1014 257.54)",
+          "oklch(63% 0.1014 257.54)",
+          "oklch(75% 0.1014 257.54)",
+          "oklch(87% 0.0527 257.54)",
+          "oklch(95% 0.0203 257.54)"
+        ]
+      },
+      "received-bg": {
+        "role": "secondary",
+        "displayName": "received bg",
+        "tonalRamp": [
+          "oklch(15% 0.0039 264.49)",
+          "oklch(27% 0.0085 264.49)",
+          "oklch(39% 0.0131 264.49)",
+          "oklch(51% 0.0173 264.49)",
+          "oklch(63% 0.0173 264.49)",
+          "oklch(75% 0.0173 264.49)",
+          "oklch(87% 0.0090 264.49)",
+          "oklch(95% 0.0035 264.49)"
+        ]
+      },
+      "diagnosing-text": {
+        "role": "secondary",
+        "displayName": "diagnosing text",
+        "tonalRamp": [
+          "oklch(15% 0.0242 273.77)",
+          "oklch(27% 0.0532 273.77)",
+          "oklch(39% 0.0822 273.77)",
+          "oklch(51% 0.1087 273.77)",
+          "oklch(63% 0.1087 273.77)",
+          "oklch(75% 0.1087 273.77)",
+          "oklch(87% 0.0565 273.77)",
+          "oklch(95% 0.0217 273.77)"
+        ]
+      },
+      "diagnosing-bg": {
+        "role": "secondary",
+        "displayName": "diagnosing bg",
+        "tonalRamp": [
+          "oklch(15% 0.0036 286.09)",
+          "oklch(27% 0.0078 286.09)",
+          "oklch(39% 0.0121 286.09)",
+          "oklch(51% 0.0160 286.09)",
+          "oklch(63% 0.0160 286.09)",
+          "oklch(75% 0.0160 286.09)",
+          "oklch(87% 0.0083 286.09)",
+          "oklch(95% 0.0032 286.09)"
+        ]
+      },
+      "quoted-text": {
+        "role": "secondary",
+        "displayName": "quoted text",
+        "tonalRamp": [
+          "oklch(15% 0.0243 66.56)",
+          "oklch(27% 0.0536 66.56)",
+          "oklch(39% 0.0828 66.56)",
+          "oklch(51% 0.1095 66.56)",
+          "oklch(63% 0.1095 66.56)",
+          "oklch(75% 0.1095 66.56)",
+          "oklch(87% 0.0570 66.56)",
+          "oklch(95% 0.0219 66.56)"
+        ]
+      },
+      "quoted-bg": {
+        "role": "secondary",
+        "displayName": "quoted bg",
+        "tonalRamp": [
+          "oklch(15% 0.0073 83.71)",
+          "oklch(27% 0.0160 83.71)",
+          "oklch(39% 0.0248 83.71)",
+          "oklch(51% 0.0328 83.71)",
+          "oklch(63% 0.0328 83.71)",
+          "oklch(75% 0.0328 83.71)",
+          "oklch(87% 0.0171 83.71)",
+          "oklch(95% 0.0066 83.71)"
+        ]
+      },
+      "approved-text": {
+        "role": "secondary",
+        "displayName": "approved text",
+        "tonalRamp": [
+          "oklch(15% 0.0188 162.75)",
+          "oklch(27% 0.0415 162.75)",
+          "oklch(39% 0.0641 162.75)",
+          "oklch(51% 0.0848 162.75)",
+          "oklch(63% 0.0848 162.75)",
+          "oklch(75% 0.0848 162.75)",
+          "oklch(87% 0.0441 162.75)",
+          "oklch(95% 0.0170 162.75)"
+        ]
+      },
+      "approved-bg": {
+        "role": "secondary",
+        "displayName": "approved bg",
+        "tonalRamp": [
+          "oklch(15% 0.0042 157.87)",
+          "oklch(27% 0.0093 157.87)",
+          "oklch(39% 0.0143 157.87)",
+          "oklch(51% 0.0189 157.87)",
+          "oklch(63% 0.0189 157.87)",
+          "oklch(75% 0.0189 157.87)",
+          "oklch(87% 0.0099 157.87)",
+          "oklch(95% 0.0038 157.87)"
+        ]
+      },
+      "repairing-text": {
+        "role": "secondary",
+        "displayName": "repairing text",
+        "tonalRamp": [
+          "oklch(15% 0.0267 258.97)",
+          "oklch(27% 0.0587 258.97)",
+          "oklch(39% 0.0907 258.97)",
+          "oklch(51% 0.1200 258.97)",
+          "oklch(63% 0.1200 258.97)",
+          "oklch(75% 0.1200 258.97)",
+          "oklch(87% 0.0624 258.97)",
+          "oklch(95% 0.0240 258.97)"
+        ]
+      },
+      "repairing-bg": {
+        "role": "secondary",
+        "displayName": "repairing bg",
+        "tonalRamp": [
+          "oklch(15% 0.0043 260.17)",
+          "oklch(27% 0.0095 260.17)",
+          "oklch(39% 0.0147 260.17)",
+          "oklch(51% 0.0195 260.17)",
+          "oklch(63% 0.0195 260.17)",
+          "oklch(75% 0.0195 260.17)",
+          "oklch(87% 0.0101 260.17)",
+          "oklch(95% 0.0039 260.17)"
+        ]
+      },
+      "done-text": {
+        "role": "secondary",
+        "displayName": "done text",
+        "tonalRamp": [
+          "oklch(15% 0.0186 164.46)",
+          "oklch(27% 0.0410 164.46)",
+          "oklch(39% 0.0633 164.46)",
+          "oklch(51% 0.0838 164.46)",
+          "oklch(63% 0.0838 164.46)",
+          "oklch(75% 0.0838 164.46)",
+          "oklch(87% 0.0436 164.46)",
+          "oklch(95% 0.0168 164.46)"
+        ]
+      },
+      "done-bg": {
+        "role": "secondary",
+        "displayName": "done bg",
+        "tonalRamp": [
+          "oklch(15% 0.0043 167.93)",
+          "oklch(27% 0.0094 167.93)",
+          "oklch(39% 0.0145 167.93)",
+          "oklch(51% 0.0192 167.93)",
+          "oklch(63% 0.0192 167.93)",
+          "oklch(75% 0.0192 167.93)",
+          "oklch(87% 0.0100 167.93)",
+          "oklch(95% 0.0038 167.93)"
+        ]
+      },
+      "delivered-text": {
+        "role": "secondary",
+        "displayName": "delivered text",
+        "tonalRamp": [
+          "oklch(15% 0.0083 249.95)",
+          "oklch(27% 0.0182 249.95)",
+          "oklch(39% 0.0281 249.95)",
+          "oklch(51% 0.0372 249.95)",
+          "oklch(63% 0.0372 249.95)",
+          "oklch(75% 0.0372 249.95)",
+          "oklch(87% 0.0194 249.95)",
+          "oklch(95% 0.0074 249.95)"
+        ]
+      },
+      "delivered-bg": {
+        "role": "secondary",
+        "displayName": "delivered bg",
+        "tonalRamp": [
+          "oklch(15% 0.0017 241.66)",
+          "oklch(27% 0.0037 241.66)",
+          "oklch(39% 0.0057 241.66)",
+          "oklch(51% 0.0076 241.66)",
+          "oklch(63% 0.0076 241.66)",
+          "oklch(75% 0.0076 241.66)",
+          "oklch(87% 0.0039 241.66)",
+          "oklch(95% 0.0015 241.66)"
+        ]
+      },
+      "rejected-text": {
+        "role": "secondary",
+        "displayName": "rejected text",
+        "tonalRamp": [
+          "oklch(15% 0.0255 29.34)",
+          "oklch(27% 0.0562 29.34)",
+          "oklch(39% 0.0868 29.34)",
+          "oklch(51% 0.1149 29.34)",
+          "oklch(63% 0.1149 29.34)",
+          "oklch(75% 0.1149 29.34)",
+          "oklch(87% 0.0598 29.34)",
+          "oklch(95% 0.0230 29.34)"
+        ]
+      },
+      "rejected-bg": {
+        "role": "secondary",
+        "displayName": "rejected bg",
+        "tonalRamp": [
+          "oklch(15% 0.0037 31.08)",
+          "oklch(27% 0.0082 31.08)",
+          "oklch(39% 0.0127 31.08)",
+          "oklch(51% 0.0168 31.08)",
+          "oklch(63% 0.0168 31.08)",
+          "oklch(75% 0.0168 31.08)",
+          "oklch(87% 0.0087 31.08)",
+          "oklch(95% 0.0034 31.08)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Login introduction",
+        "purpose": "Desktop introduction headline."
+      },
+      "headline": {
+        "displayName": "Page title",
+        "purpose": "Page hierarchy."
+      },
+      "title": {
+        "displayName": "Panel title",
+        "purpose": "Information groups."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Forms and information."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Fields and statuses."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "button-state",
+        "value": "background 0.18s, border-color 0.18s, color 0.18s",
+        "purpose": "Color feedback without movement."
+      },
+      {
+        "name": "field-border",
+        "value": "border 0.15s",
+        "purpose": "Input border feedback."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-desktop",
+        "value": "1150px"
+      },
+      {
+        "name": "tablet",
+        "value": "900px"
+      },
+      {
+        "name": "phone",
+        "value": "640px"
+      }
+    ],
+    "focusRings": [
+      {
+        "name": "interactive",
+        "value": "3px solid #2863d5; outline-offset: 3px"
+      },
+      {
+        "name": "field",
+        "value": "2px solid #2863d5; outline-offset: 1px"
+      }
+    ],
+    "provenance": {
+      "mode": "scan",
+      "sources": [
+        "frontend/src/style.css",
+        "frontend/src/theme.css",
+        "frontend/src/main.jsx",
+        "frontend/src/ui.jsx",
+        "frontend/src/tickets.jsx",
+        "frontend/src/management.jsx"
+      ],
+      "qualitativeAuthority": "Implementation judgment from authorized project theme; no separate user aesthetic approval.",
+      "tonalRamps": "Synthesized OKLCH previews, not shipping palette tokens.",
+      "snippetLabels": "English demonstration labels; shipping interface uses Vietnamese."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary button extracted from current theme.",
+      "html": "<button class=\"ds-primary\">Save</button>",
+      "css": ".ds-primary{font-family:Inter,Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid;border-radius:8px;font-size:13px;font-weight:600;line-height:1.4;cursor:pointer;transition:background .18s,border-color .18s,color .18s;background:var(--green,#205ace);border-color:#205ace;color:#fff}.ds-primary:hover{background:#1849aa;border-color:#1849aa}.ds-primary:active{background:#123c91}.ds-primary:focus-visible{outline:3px solid #2863d5;outline-offset:3px;}.ds-primary:disabled{opacity:.55;cursor:not-allowed}"
+    },
+    {
+      "name": "Quiet button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Quiet button extracted from current theme.",
+      "html": "<button class=\"ds-quiet\">Refresh</button>",
+      "css": ".ds-quiet{font-family:Inter,Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid;border-radius:8px;font-size:13px;font-weight:600;line-height:1.4;cursor:pointer;transition:background .18s,border-color .18s,color .18s;background:#fff;color:#40536d;border-color:#cdd7e5}.ds-quiet:hover{background:#eef4ff;border-color:#9bb5df}.ds-quiet:active{background:#eef4ff}.ds-quiet:focus-visible{outline:3px solid #2863d5;outline-offset:3px;}.ds-quiet:disabled{opacity:.55;cursor:not-allowed}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field extracted from current theme.",
+      "html": "<label class=\"ds-field\">Serial<input placeholder=\"Enter serial\" /></label>",
+      "css": ".ds-field{font-family:Inter,Arial,sans-serif;display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:500;color:#465b76}.ds-field input{font-family:Inter,Arial,sans-serif;padding:10px 12px;min-height:46px;border:1px solid #ccd7e5;border-radius:8px;color:#253951;background:#fff;font-size:14px;font-weight:400;transition:border .15s}.ds-field input::placeholder{color:#607089}.ds-field input:focus{border-color:#2863d5;outline:2px solid #2863d5;outline-offset:1px}@media(max-width:640px){.ds-field input{font-size:16px}}"
+    },
+    {
+      "name": "Active navigation",
+      "kind": "nav",
+      "refersTo": "nav-active",
+      "description": "Active navigation extracted from current theme.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Navigation\"><a href=\"#tickets\" aria-current=\"page\">Repair tickets</a></nav>",
+      "css": ".ds-nav{font-family:Inter,Arial,sans-serif;padding:18px;background:#152b48}.ds-nav a{display:flex;align-items:center;gap:11px;min-height:47px;padding:11px 13px;border:1px solid #3a70c5;border-radius:8px;background:#2458a8;color:#fff;font-size:13px;font-weight:500;text-decoration:none}.ds-nav a:hover{background:#203d61}.ds-nav a:focus-visible{outline:3px solid #2863d5;outline-offset:3px;}"
+    },
+    {
+      "name": "Awaiting quote decision",
+      "kind": "chip",
+      "refersTo": "status-quoted",
+      "description": "Awaiting quote decision extracted from current theme.",
+      "html": "<span class=\"ds-status\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>Awaiting approval</span>",
+      "css": ".ds-status{font-family:Inter,Arial,sans-serif;display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:6px;font-size:12px;font-weight:500;line-height:1.55;background:#fff3dc;color:#91590d}"
+    },
+    {
+      "name": "Information panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Information panel extracted from current theme.",
+      "html": "<section class=\"ds-panel\"><h2>Device information</h2><p>Laptop / SN-2048</p></section>",
+      "css": ".ds-panel{font-family:Inter,Arial,sans-serif;padding:25px;border:1px solid var(--line,#dce3ec);border-radius:12px;background:#fff;color:#203049}.ds-panel h2{margin:0 0 22px;font-size:16px;font-weight:600;letter-spacing:-.2px}.ds-panel p{margin:0;font-size:14px;line-height:1.55}@media(max-width:640px){.ds-panel{padding:20px 16px}}"
+    },
+    {
+      "name": "Selected status summary",
+      "kind": "custom",
+      "refersTo": "metric-selected",
+      "description": "Selected status summary extracted from current theme.",
+      "html": "<button class=\"ds-metric\" aria-pressed=\"true\"><span><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>Awaiting approval</span><strong>3</strong><small>Customer response needed</small></button>",
+      "css": ".ds-metric{font-family:Inter,Arial,sans-serif;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 12px;text-align:left;padding:17px 18px;border:1px solid #c7d9f5;border-radius:8px;background:#eef4ff;color:#4a5e79;cursor:pointer}.ds-metric span{display:flex;align-items:center;gap:8px;font-size:13px}.ds-metric svg{color:#ac6a13}.ds-metric strong{grid-row:span 2;font-size:28px;font-weight:600;line-height:1.2;color:#253b5e}.ds-metric small{grid-column:1;font-size:11px;color:#65758a}.ds-metric:hover{background:#f2f6fe}.ds-metric:active{background:#eef4ff}.ds-metric:focus-visible{outline:3px solid #2863d5;outline-offset:3px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Hồ sơ kiểm tra thiết bị",
+    "overview": "Giao diện làm việc của trung tâm bảo hành và sửa chữa: thanh điều hướng navy, bề mặt trắng, hành động xanh và trạng thái chờ duyệt màu hổ phách. Thông tin thiết bị, serial, khách hàng và trạng thái được phân cấp để đọc nhanh trong hàng đợi công việc.\n\nTên định hướng và cách mô tả ở đây là phán đoán triển khai từ đề tài và mã đang chạy. Nguồn thực thi là `frontend/src/style.css`, sau đó `frontend/src/theme.css`; stylesheet sau ghi đè stylesheet trước. Mức xác minh của tài liệu là đối chiếu mã nguồn.",
+    "keyCharacteristics": [
+      "Điều hướng navy tách khỏi vùng dữ liệu sáng.",
+      "Bề mặt phân chia bằng đường viền, ít chiều sâu.",
+      "Inter và chữ số thẳng hàng cho dữ liệu nghiệp vụ.",
+      "Trạng thái kết hợp nhãn tiếng Việt, biểu tượng Lucide và màu."
+    ],
+    "rules": [
+      {
+        "name": "Status Label",
+        "body": "Luôn giữ nhãn trạng thái và biểu tượng cùng màu; màu không thay thế ý nghĩa văn bản.",
+        "section": "colors"
+      }
+    ],
+    "dos": [],
+    "donts": []
+  }
+}

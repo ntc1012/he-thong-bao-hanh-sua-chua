@@ -1,0 +1,32 @@
+{
+  "description": "Dữ liệu mẫu tự tạo sát nghiệp vụ; không phải hồ sơ khách hàng thật. Giá và chính sách minh họa của trung tâm.",
+  "policies": { "Dell": 24, "HP": 24, "Asus": 24, "Lenovo": 24, "Apple": 12, "Canon": 12, "Samsung": 12, "Acer": 12 },
+  "customers": [
+    { "key": "mai", "username": "kh.nguyenthimai", "name": "Nguyễn Thị Mai", "phone": "0902010101", "email": "mai.nguyen@example.com", "address": "Phường An Khánh, TP. Hồ Chí Minh" },
+    { "key": "huy", "username": "kh.tranduchuy", "name": "Trần Đức Huy", "phone": "0902010102", "email": "huy.tran@example.com", "address": "Phường Tân Bình, TP. Hồ Chí Minh" },
+    { "key": "ha", "username": "kh.lethuha", "name": "Lê Thu Hà", "phone": "0902010103", "email": "ha.le@example.com", "address": "Phường Bình Thạnh, TP. Hồ Chí Minh" },
+    { "key": "tuan", "username": "kh.phamminhtuan", "name": "Phạm Minh Tuấn", "phone": "0902010104", "email": "tuan.pham@example.com", "address": "Phường Thủ Đức, TP. Hồ Chí Minh" },
+    { "key": "linh", "username": "kh.vongoclinh", "name": "Võ Ngọc Linh", "phone": "0902010105", "email": "linh.vo@example.com", "address": "Phường Phú Nhuận, TP. Hồ Chí Minh" },
+    { "key": "bao", "username": "kh.dangquocbao", "name": "Đặng Quốc Bảo", "phone": "0902010106", "email": "bao.dang@example.com", "address": "Phường Gò Vấp, TP. Hồ Chí Minh" }
+  ],
+  "parts": [
+    { "key": "ssd", "name": "SSD NVMe 512GB", "price": 1250000, "stock": 8 },
+    { "key": "pin_hp", "name": "Pin laptop HP ProBook 440", "price": 950000, "stock": 5 },
+    { "key": "lcd_asus", "name": "Màn hình Asus VivoBook 15 FHD", "price": 1850000, "stock": 3 },
+    { "key": "pin_iphone", "name": "Pin thay thế iPhone 12", "price": 650000, "stock": 6 },
+    { "key": "roller", "name": "Cụm cuốn giấy Canon G2010", "price": 280000, "stock": 4 },
+    { "key": "lcd_tab", "name": "Bộ màn hình Samsung Galaxy Tab A8", "price": 1450000, "stock": 2 },
+    { "key": "adapter", "name": "Adapter laptop Dell 65W", "price": 450000, "stock": 7 },
+    { "key": "ram", "name": "RAM DDR4 16GB 3200MHz", "price": 850000, "stock": 10 }
+  ],
+  "repairs": [
+    { "key": "dell", "customer": "mai", "name": "Dell Inspiron 15 3520", "brand": "Dell", "serial": "DL-I3520-260101", "purchase_date": "2025-01-11", "issue": "Cắm sạc có đèn báo nhưng máy không khởi động. Khách gửi kèm adapter 65W.", "technician": "kt.nguyenminh", "status": "RECEIVED" },
+    { "key": "hp", "customer": "huy", "name": "HP ProBook 440 G8", "brand": "HP", "serial": "HP-440G8-230102", "purchase_date": "2023-02-18", "issue": "Pin chỉ sử dụng khoảng 20 phút, máy tắt đột ngột khi rút sạc.", "technician": "kt.tranquanghuy", "status": "DIAGNOSING", "diagnosis": "Pin chai, dung lượng thực tế còn khoảng 18%. Cần kiểm tra thêm mạch sạc trước khi đề xuất thay pin.", "days": 2 },
+    { "key": "asus", "customer": "ha", "name": "Asus VivoBook 15 X1502", "brand": "Asus", "serial": "AS-X1502-230103", "purchase_date": "2023-05-20", "issue": "Màn hình xuất hiện sọc dọc bên phải, màn hình ngoài vẫn hiển thị bình thường.", "technician": "kt.nguyenminh", "status": "QUOTED", "diagnosis": "Tấm nền màn hình lỗi, cáp tín hiệu ổn định. Đề xuất thay màn hình FHD tương thích.", "days": 2, "part": "lcd_asus" },
+    { "key": "lenovo", "customer": "tuan", "name": "Lenovo ThinkPad T14 Gen 2", "brand": "Lenovo", "serial": "LN-T14G2-240104", "purchase_date": "2024-01-17", "issue": "Khởi động chậm và thường xuyên báo lỗi ổ lưu trữ.", "technician": "kt.tranquanghuy", "status": "REPAIRING", "diagnosis": "SSD có nhiều lỗi đọc ghi. Đề xuất thay SSD NVMe 512GB, đối chiếu khả năng sao lưu dữ liệu trước khi xử lý.", "days": 2, "part": "ssd" },
+    { "key": "iphone", "customer": "linh", "name": "iPhone 12 128GB", "brand": "Apple", "serial": "AP-IP12-220105", "purchase_date": "2022-09-10", "issue": "Pin tụt nhanh, máy báo bảo trì pin. Viền có vết xước nhỏ.", "technician": "kt.lehoangnam", "status": "DONE", "diagnosis": "Pin suy giảm dung lượng, chức năng sạc và nguồn ổn định. Đề xuất thay pin.", "days": 1, "part": "pin_iphone", "progress": "Đã thay pin, kiểm tra sạc và chạy máy theo dõi. Thiết bị hoạt động ổn định, sẵn sàng trả khách." },
+    { "key": "canon", "customer": "bao", "name": "Máy in Canon PIXMA G2010", "brand": "Canon", "serial": "CN-G2010-240106", "purchase_date": "2024-03-15", "issue": "Máy kéo nhiều tờ cùng lúc, thường kẹt giấy ở khay nạp.", "technician": "kt.lehoangnam", "status": "DELIVERED", "diagnosis": "Cụm cuốn giấy mòn, cần thay và vệ sinh đường giấy.", "days": 1, "part": "roller", "progress": "Đã thay cụm cuốn giấy, vệ sinh và in liên tục 30 trang. Không ghi nhận kẹt giấy." },
+    { "key": "samsung", "customer": "mai", "name": "Samsung Galaxy Tab A8", "brand": "Samsung", "serial": "SS-TABA8-230107", "purchase_date": "2023-06-22", "issue": "Mặt kính nứt góc, cảm ứng không phản hồi ở nửa dưới màn hình.", "technician": "kt.nguyenminh", "status": "REJECTED", "diagnosis": "Cụm cảm ứng và màn hình hư hỏng do va đập. Đề xuất thay cả bộ màn hình.", "days": 3, "part": "lcd_tab" },
+    { "key": "acer", "customer": "huy", "name": "Acer Aspire 5 A515", "brand": "Acer", "serial": "AC-A515-230108", "purchase_date": "2023-11-05", "issue": "Máy chạy chậm, khách muốn kiểm tra ổ lưu trữ và vệ sinh máy.", "status": "CANCELLED" }
+  ]
+}

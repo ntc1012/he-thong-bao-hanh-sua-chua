@@ -1,0 +1,292 @@
+﻿name: repair-system
+services:
+  mysql:
+    image: mysql:8.4
+    command: ["--innodb-buffer-pool-size=64M","--performance-schema=OFF"]
+    environment:
+      MYSQL_DATABASE: customer_db
+      MYSQL_USER: customer
+      MYSQL_PASSWORD: ${CUSTOMER_DB_PASSWORD:?Set CUSTOMER_DB_PASSWORD in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - customer-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u customer customer_db -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  customer-service:
+    build: ./services/customer-service
+    environment:
+      AUTH_URL: http://auth-service:3001
+      DB_HOST: mysql
+      DB_PASSWORD: ${CUSTOMER_DB_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  auth-mysql:
+    image: mysql:8.4
+    command: ["--innodb-buffer-pool-size=64M","--performance-schema=OFF"]
+    environment:
+      MYSQL_DATABASE: auth_db
+      MYSQL_USER: auth
+      MYSQL_PASSWORD: ${AUTH_DB_PASSWORD:?Set DB password}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - auth-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u auth auth_db -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  auth-service:
+    build: ./services/auth-service
+    restart: on-failure
+    environment:
+      PORT: "3001"
+      DB_HOST: auth-mysql
+      DB_USER: auth
+      DB_NAME: auth_db
+      DB_PASSWORD: ${AUTH_DB_PASSWORD:?Set DB password}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set admin password}
+      RECEPTION_PASSWORD: ${RECEPTION_PASSWORD:?Set RECEPTION_PASSWORD}
+    depends_on:
+      auth-mysql:
+        condition: service_healthy
+  device-mysql:
+    image: mysql:8.4
+    command: ["--innodb-buffer-pool-size=64M","--performance-schema=OFF"]
+    environment:
+      MYSQL_DATABASE: device_db
+      MYSQL_USER: device
+      MYSQL_PASSWORD: ${DEVICE_DB_PASSWORD:?Set DB password}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - device-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u device device_db -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  device-service:
+    build: ./services/device-service
+    restart: on-failure
+    environment:
+      PORT: "3003"
+      DB_HOST: device-mysql
+      DB_USER: device
+      DB_NAME: device_db
+      DB_PASSWORD: ${DEVICE_DB_PASSWORD:?Set DB password}
+      CUSTOMER_URL: http://customer-service:3002
+    depends_on:
+      device-mysql:
+        condition: service_healthy
+  warranty-mysql:
+    image: mysql:8.4
+    command: ["--innodb-buffer-pool-size=64M","--performance-schema=OFF"]
+    environment:
+      MYSQL_DATABASE: warranty_db
+      MYSQL_USER: warranty
+      MYSQL_PASSWORD: ${WARRANTY_DB_PASSWORD:?Set DB password}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - warranty-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u warranty warranty_db -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  warranty-service:
+    build: ./services/warranty-service
+    restart: on-failure
+    environment:
+      PORT: "3004"
+      DB_HOST: warranty-mysql
+      DB_USER: warranty
+      DB_NAME: warranty_db
+      DB_PASSWORD: ${WARRANTY_DB_PASSWORD:?Set DB password}
+      DEVICE_URL: http://device-service:3003
+      CUSTOMER_URL: http://customer-service:3002
+      AUTH_URL: http://auth-service:3001
+      TECHNICIAN_URL: http://technician-service:3006
+      WARRANTY_URL: http://warranty-service:3004
+    depends_on:
+      warranty-mysql:
+        condition: service_healthy
+  ticket-mysql:
+    image: mysql:8.4
+    command: ["--innodb-buffer-pool-size=64M","--performance-schema=OFF"]
+    environment:
+      MYSQL_DATABASE: ticket_db
+      MYSQL_USER: ticket
+      MYSQL_PASSWORD: ${TICKET_DB_PASSWORD:?Set DB password}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - ticket-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u ticket ticket_db -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  ticket-service:
+    build: ./services/ticket-service
+    restart: on-failure
+    environment:
+      SERVICE_KEY: ${SERVICE_KEY:?Set service key}
+      NOTIFICATION_URL: http://notification-service:3008
+      PORT: "3005"
+      DB_HOST: ticket-mysql
+      DB_USER: ticket
+      DB_NAME: ticket_db
+      DB_PASSWORD: ${TICKET_DB_PASSWORD:?Set DB password}
+      DEVICE_URL: http://device-service:3003
+      CUSTOMER_URL: http://customer-service:3002
+      AUTH_URL: http://auth-service:3001
+      TECHNICIAN_URL: http://technician-service:3006
+      WARRANTY_URL: http://warranty-service:3004
+    depends_on:
+      ticket-mysql:
+        condition: service_healthy
+  technician-mysql:
+    image: mysql:8.4
+    command: ["--innodb-buffer-pool-size=64M","--performance-schema=OFF"]
+    environment:
+      MYSQL_DATABASE: technician_db
+      MYSQL_USER: technician
+      MYSQL_PASSWORD: ${TECHNICIAN_DB_PASSWORD:?Set DB password}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - technician-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u technician technician_db -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  technician-service:
+    build: ./services/technician-service
+    restart: on-failure
+    environment:
+      PORT: "3006"
+      DB_HOST: technician-mysql
+      DB_USER: technician
+      TICKET_URL: http://ticket-service:3005
+      DB_NAME: technician_db
+      DB_PASSWORD: ${TECHNICIAN_DB_PASSWORD:?Set DB password}
+      DEVICE_URL: http://device-service:3003
+      CUSTOMER_URL: http://customer-service:3002
+      AUTH_URL: http://auth-service:3001
+      TECHNICIAN_URL: http://technician-service:3006
+    depends_on:
+      technician-mysql:
+        condition: service_healthy
+  parts-mysql:
+    image: mysql:8.4
+    command: ["--innodb-buffer-pool-size=64M","--performance-schema=OFF"]
+    environment:
+      MYSQL_DATABASE: parts_db
+      MYSQL_USER: parts
+      MYSQL_PASSWORD: ${PARTS_DB_PASSWORD:?Set DB password}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - parts-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u parts parts_db -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  parts-service:
+    build: ./services/parts-service
+    restart: on-failure
+    environment:
+      SERVICE_KEY: ${SERVICE_KEY:?Set service key}
+      TICKET_URL: http://ticket-service:3005
+      PORT: "3007"
+      DB_HOST: parts-mysql
+      DB_USER: parts
+      DB_NAME: parts_db
+      DB_PASSWORD: ${PARTS_DB_PASSWORD:?Set DB password}
+      DEVICE_URL: http://device-service:3003
+      CUSTOMER_URL: http://customer-service:3002
+      AUTH_URL: http://auth-service:3001
+      TECHNICIAN_URL: http://technician-service:3006
+      PARTS_URL: http://parts-service:3007
+    depends_on:
+      parts-mysql:
+        condition: service_healthy
+  notification-mysql:
+    image: mysql:8.4
+    command: ["--innodb-buffer-pool-size=64M","--performance-schema=OFF"]
+    environment:
+      MYSQL_DATABASE: notification_db
+      MYSQL_USER: notification
+      MYSQL_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?Set DB password}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - notification-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u notification notification_db -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  notification-service:
+    build: ./services/notification-service
+    restart: on-failure
+    environment:
+      SERVICE_KEY: ${SERVICE_KEY:?Set service key}
+      TICKET_URL: http://ticket-service:3005
+      PORT: "3008"
+      DB_HOST: notification-mysql
+      DB_USER: notification
+      DB_NAME: notification_db
+      DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?Set DB password}
+      DEVICE_URL: http://device-service:3003
+      CUSTOMER_URL: http://customer-service:3002
+      AUTH_URL: http://auth-service:3001
+      TECHNICIAN_URL: http://technician-service:3006
+      NOTIFICATION_URL: http://notification-service:3008
+    depends_on:
+      notification-mysql:
+        condition: service_healthy
+  gateway:
+    build: ./gateway
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      NOTIFICATION_URL: http://notification-service:3008
+      PARTS_URL: http://parts-service:3007
+      TICKET_URL: http://ticket-service:3005
+      TECHNICIAN_URL: http://technician-service:3006
+      WARRANTY_URL: http://warranty-service:3004
+      AUTH_URL: http://auth-service:3001
+      DEVICE_URL: http://device-service:3003
+      CUSTOMER_URL: http://customer-service:3002
+    depends_on:
+      customer-service:
+        condition: service_healthy
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      gateway:
+        condition: service_started
+volumes:
+  customer-data:
+  auth-db-data:
+  device-db-data:
+
+
+  warranty-data:
+  ticket-data:
+
+
+  technician-data:
+
+  parts-data:
+  notification-data:
