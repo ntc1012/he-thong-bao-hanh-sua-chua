@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "./api";
+import { UserManagement } from "./accounts";
 import {
   ActionForm,
   Field,
@@ -14,7 +15,8 @@ import {
 export function Administration() {
   const [tab, setTab] = useState("users"),
     [version, setVersion] = useState(0),
-    [userSearch, setUserSearch] = useState("");
+    [userSearch, setUserSearch] = useState(""),
+    [selectedUser, setSelectedUser] = useState(null);
   const refresh = () => setVersion((value) => value + 1);
   const state = useLoad(async () => {
     const [users, parts, policies, customers] = await Promise.all([
@@ -58,44 +60,14 @@ export function Administration() {
             {tab === "users" ? (
               <div className="management-grid">
                 <div className="stack">
-                  <Panel title="Người dùng">
-                    <div className="user-search">
-                      <Field
-                        label="Tìm tài khoản"
-                        value={userSearch}
-                        onChange={(event) => setUserSearch(event.target.value)}
-                        placeholder="Tên đăng nhập hoặc vai trò"
-                      />
-                    </div>
-                    <div className="table-scroll user-table">
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>Tài khoản</th>
-                            <th>Vai trò</th>
-                            <th>ID</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {users
-                            .filter((user) =>
-                              (user.username + " " + roles[user.role])
-                                .toLocaleLowerCase("vi")
-                                .includes(userSearch.toLocaleLowerCase("vi")),
-                            )
-                            .map((user) => (
-                              <tr key={user.id}>
-                                <td>
-                                  <strong>{user.username}</strong>
-                                </td>
-                                <td>{roles[user.role]}</td>
-                                <td>#{user.id}</td>
-                              </tr>
-                            ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </Panel>
+                  <UserManagement
+                    users={users}
+                    search={userSearch}
+                    setSearch={setUserSearch}
+                    selectedId={selectedUser}
+                    setSelected={setSelectedUser}
+                    onSaved={refresh}
+                  />
                   <Panel title="Liên kết hồ sơ khách hàng">
                     <p className="muted">
                       Cho phép khách đăng nhập để xem phiếu và duyệt báo giá của

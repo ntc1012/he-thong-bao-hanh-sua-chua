@@ -27,7 +27,7 @@ test("forms handle invalid login, account creation, policies and session expiry"
     .getByRole("button", { name: "Tạo tài khoản", exact: true })
     .click();
   await expect(
-    page.getByRole("cell", { name: username, exact: true }),
+    page.getByRole("row").filter({hasText:username}),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Chính sách bảo hành", exact: true })
@@ -45,6 +45,19 @@ test("forms handle invalid login, account creation, policies and session expiry"
   await page.getByLabel("Tên đăng nhập", { exact: true }).fill(username);
   await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Đổi mật khẩu bắt buộc", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Mật khẩu hiện tại", { exact: true }).fill(password);
+  await page
+    .getByLabel("Mật khẩu mới", { exact: true })
+    .fill(password + "!Changed");
+  await page
+    .getByLabel("Nhập lại mật khẩu mới", { exact: true })
+    .fill(password + "!Changed");
+  await page
+    .getByRole("button", { name: "Lưu mật khẩu mới", exact: true })
+    .click();
   await expect(page.getByRole("alert")).toContainText(
     "Tài khoản chưa liên kết",
   );
@@ -89,6 +102,29 @@ test("four roles complete a repair through the React interface", async ({
     await page.getByLabel("Tên đăng nhập", { exact: true }).fill(username);
     await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+    const next = page.getByRole("link", {
+      name: "Tra cứu bằng mã",
+      exact: true,
+    });
+    const forced = page.getByRole("heading", {
+      name: "Đổi mật khẩu bắt buộc",
+      exact: true,
+    });
+    await expect(next.or(forced)).toBeVisible();
+    if (await forced.isVisible()) {
+      await page
+        .getByLabel("Mật khẩu hiện tại", { exact: true })
+        .fill(password);
+      await page
+        .getByLabel("Mật khẩu mới", { exact: true })
+        .fill(password + "!Changed");
+      await page
+        .getByLabel("Nhập lại mật khẩu mới", { exact: true })
+        .fill(password + "!Changed");
+      await page
+        .getByRole("button", { name: "Lưu mật khẩu mới", exact: true })
+        .click();
+    }
     await expect(
       page.getByRole("link", { name: "Tra cứu bằng mã" }),
     ).toBeVisible();
@@ -330,7 +366,9 @@ test("four roles complete a repair through the React interface", async ({
       .locator(".heading-actions")
       .getByText("Đã trả máy", { exact: true }),
   ).toBeVisible();
-  await expect(reception.page.locator('.notification').first()).toContainText('Đã tiếp nhận');
+  await expect(reception.page.locator(".notification").first()).toContainText(
+    "Đã tiếp nhận",
+  );
   await reception.page.evaluate(() => scrollTo(0, 0));
   await reception.page.screenshot({
     path: "test-results/detail-desktop.png",
@@ -379,7 +417,9 @@ test("four roles complete a repair through the React interface", async ({
     viewport: { width: 390, height: 844 },
   });
   const track = await publicContext.newPage();
-  await track.goto((process.env.E2E_BASE_URL || "http://127.0.0.1:5173") + "/#/track");
+  await track.goto(
+    (process.env.E2E_BASE_URL || "http://127.0.0.1:5173") + "/#/track",
+  );
   await track.getByLabel("Mã phiếu", { exact: true }).fill(code);
   await track
     .getByRole("button", { name: "Tra cứu phiếu", exact: true })

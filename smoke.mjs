@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {loginForTest} from './scripts/test-login.mjs';
 import {randomUUID} from 'node:crypto';
 
 assert.equal(process.env.ALLOW_TEST_DATA, '1', 'Smoke tests create fixture records. Use a separate test environment and explicitly set ALLOW_TEST_DATA=1.');
@@ -82,10 +83,10 @@ async function call(method,path,status,body,token) {
   const account={username:'tech_'+unique,password:randomUUID(),role:'TECHNICIAN'};
   await call('POST','/auth/users',403,account,reception);
   const technician=await call('POST','/auth/users',201,account,admin);
-  const tech=(await call('POST','/auth/login',200,account)).token;
+  const tech=await loginForTest(apiBase,account);
   const otherAccount={username:'other_'+unique,password:randomUUID(),role:'TECHNICIAN'};
   await call('POST','/auth/users',201,otherAccount,admin);
-  const otherTech=(await call('POST','/auth/login',200,otherAccount)).token;
+  const otherTech=await loginForTest(apiBase,otherAccount);
   const customer=await call('POST','/customers',201,{name:'Technician test',phone:'0900000000'},reception);
   const brand='Test-'+unique;
   await call('POST','/warranty/policies',201,{brand,months:24},admin);
@@ -121,7 +122,7 @@ async function call(method,path,status,body,token) {
   const customerToken=(await call('POST','/auth/login',200,account)).token;
   const techAccount={username:'worker_'+unique,password:randomUUID(),role:'TECHNICIAN'};
   const worker=await call('POST','/auth/users',201,techAccount,admin);
-  const techToken=(await call('POST','/auth/login',200,techAccount)).token;
+  const techToken=await loginForTest(apiBase,techAccount);
   const customer=await call('POST','/customers',201,{name:'Quote test',phone:'0900000000'},reception);
   await call('POST','/customer-accounts',201,{user_id:user.id,customer_id:customer.id},admin);
   const part=await call('POST','/parts',201,{name:'Connector '+unique,price:150000,stock:3},admin);

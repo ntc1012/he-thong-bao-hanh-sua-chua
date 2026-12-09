@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {loginForTest} from './test-login.mjs';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -34,7 +35,9 @@ const reception = await login('reception', process.env.RECEPTION_PASSWORD);
 async function account(role, name) {
   const username = 'p0_' + name + '_' + unique, password = randomUUID();
   const user = await call('POST', '/auth/users', { username, password, role }, admin, 201);
-  return { ...user, password, token: await login(username, password) };
+  const credentials={username,password};
+  const token=await loginForTest(process.env.API_BASE_URL,credentials);
+  return { ...user, ...credentials, token };
 }
 const tech = await account('TECHNICIAN', 'first'), other = await account('TECHNICIAN', 'second'), owner = await account('CUSTOMER', 'owner');
 const customer = await call('POST', '/customers', { name: 'P0 isolated ' + unique, phone: '0900000000' }, admin, 201);

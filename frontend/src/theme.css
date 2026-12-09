@@ -1,4 +1,29 @@
 /* Service-centre theme. Layout primitives remain in style.css. */
+.account-page {
+  max-width: 720px;
+}
+.account-user-panel .panel-heading { flex-wrap: wrap; }
+.account-user-panel h2 { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.account-gate {
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+.account-gate > .button {
+  margin-top: 20px;
+}
+.account-editor {
+  display: grid;
+  gap: 24px;
+}
+.account-editor details {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.account-editor summary {
+  cursor: pointer;
+  padding-block: 8px;
+  font-weight: 600;
+}
 :root {
   --green: #205ace;
   --muted: #627086;

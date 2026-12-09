@@ -28,7 +28,7 @@ try {
       assert.equal(await page.locator('.ticket-table tbody tr').count(), (await get('/tickets')).length);
       await page.screenshot({ path: 'frontend/test-results/operational-dashboard.png', fullPage: true });
       await page.getByRole('link', { name: 'Quản lý hệ thống', exact: true }).click();
-      await page.getByRole('cell', { name: 'kt.nguyenminh', exact: true }).waitFor();
+      await page.getByRole('row').filter({hasText:'kt.nguyenminh'}).waitFor();
       assert.equal(await page.getByRole('cell').filter({ hasText: /^(ui_tech_|tech_[a-f0-9-]{36})/ }).count(), 0);
     } else {
       const ticketId = username.startsWith('kt.') ? 48 : state.tickets.asus.id;

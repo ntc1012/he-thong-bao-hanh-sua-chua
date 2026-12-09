@@ -38,7 +38,7 @@ Mở **http://localhost:5173**. Tra cứu bằng mã phiếu tại http://localh
 | Lễ tân | `reception` | `RECEPTION_PASSWORD` trong `.env` |
 | Kỹ thuật viên / khách mẫu | Xem `.local-data/accounts.json` | Trong cùng file |
 
-Quản lý có thể tạo tài khoản nhân viên và liên kết tài khoản khách với hồ sơ. Khách tự đăng ký cũng cần được liên kết trước khi xem phiếu. Mật khẩu và dữ liệu riêng trên mỗi máy không được đưa lên GitHub.
+Quản lý có thể tạo tài khoản, đổi vai trò, khóa/mở, đặt lại mật khẩu, thu hồi phiên và liên kết hồ sơ khách. Tài khoản được tạo hoặc reset bởi quản lý phải đổi mật khẩu trước khi làm việc; mọi người có thể tự đổi tại **Tài khoản của tôi**. Khách tự đăng ký cũng cần được liên kết trước khi xem phiếu. `.env` và `.local-data/accounts.json` lưu mật khẩu khởi tạo; sau khi đổi, dùng mật khẩu mới. Mật khẩu và dữ liệu riêng trên mỗi máy không được đưa lên GitHub.
 
 ## Cập nhật và dừng
 

@@ -1,11 +1,20 @@
 const messages = {
+  ACCOUNT_DISABLED: "Tài khoản đã bị khóa. Vui lòng liên hệ quản lý.",
+  PASSWORD_CHANGE_REQUIRED: "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục.",
+  CURRENT_PASSWORD_INCORRECT: "Mật khẩu hiện tại chưa đúng. Vui lòng nhập lại.",
+  PASSWORD_UNCHANGED: "Mật khẩu mới phải khác mật khẩu hiện tại.",
+  LAST_ADMIN_REQUIRED: "Phải giữ ít nhất một tài khoản quản lý đang hoạt động.",
   DRAFT_ALREADY_EXISTS: "Phiếu đã có bản nháp. Hãy mở bản nháp để chỉnh sửa.",
   QUOTE_NOT_DRAFT: "Chỉ có thể sửa bản nháp. Hãy tạo phiên bản mới.",
-  STALE_DRAFT: "Bản nháp vừa được người khác sửa. Hãy tải lại phiếu trước khi lưu.",
-  STALE_QUOTE: "Báo giá đang áp dụng đã thay đổi. Hãy tải lại và kiểm tra bản nháp.",
-  QUOTE_EXPIRED: "Báo giá đã hết hạn. Vui lòng liên hệ lễ tân để phát hành phiên bản mới.",
+  STALE_DRAFT:
+    "Bản nháp vừa được người khác sửa. Hãy tải lại phiếu trước khi lưu.",
+  STALE_QUOTE:
+    "Báo giá đang áp dụng đã thay đổi. Hãy tải lại và kiểm tra bản nháp.",
+  QUOTE_EXPIRED:
+    "Báo giá đã hết hạn. Vui lòng liên hệ lễ tân để phát hành phiên bản mới.",
   INVALID_EXPIRY: "Hạn phản hồi phải nằm trong tương lai, tối đa một năm.",
-  INVALID_MONEY: "Kiểm tra số tiền: dùng số đồng nguyên và giảm giá không vượt tổng chi phí.",
+  INVALID_MONEY:
+    "Kiểm tra số tiền: dùng số đồng nguyên và giảm giá không vượt tổng chi phí.",
   TICKET_BUSY: "Phiếu đang được cập nhật. Vui lòng chờ rồi thử lại.",
   CANCEL_REASON_REQUIRED: "Vui lòng nhập lý do hủy phiếu.",
   REASSIGN_REASON_REQUIRED: "Vui lòng nhập lý do đổi kỹ thuật viên.",
@@ -50,7 +59,11 @@ export async function api(
   }
   const data = response.status === 204 ? null : await response.json();
   if (!response.ok) {
-    if (response.status === 401 && token)
+    if (
+      response.status === 401 &&
+      token &&
+      token === sessionStorage.getItem("repair.token")
+    )
       window.dispatchEvent(new Event("repair-session-expired"));
     const error = new Error(
       messages[data?.error] ||

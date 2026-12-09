@@ -34,6 +34,7 @@ import { api } from "./api";
 import { ActionForm, Field, ErrorMessage, Panel, Status, roles } from "./ui";
 import { Tickets, Intake, TicketDetail } from "./tickets";
 import { Administration } from "./management";
+import { AccountPage } from "./accounts";
 import { CustomerRecords } from "./records";
 
 function Tracking() {
@@ -92,7 +93,7 @@ function Tracking() {
   );
 }
 
-function Login({ onLogin, notice }) {
+function Login({ onLogin, notice, onAttempt }) {
   const [register, setRegister] = useState(false),
     [created, setCreated] = useState(false),
     [showPassword, setShowPassword] = useState(false);
@@ -169,6 +170,7 @@ function Login({ onLogin, notice }) {
               reset={false}
               submit={register ? "Tạo tài khoản" : "Đăng nhập"}
               onSubmit={async (values) => {
+                onAttempt();
                 if (register) {
                   await api("/auth/register", {
                     method: "POST",
@@ -183,7 +185,7 @@ function Login({ onLogin, notice }) {
                     body: values,
                     token: null,
                   });
-                  const user = await api("/auth/me", { token });
+                  const user = await api("/auth/session", { token });
                   onLogin(user, token);
                 }
               }}
@@ -237,7 +239,7 @@ function Login({ onLogin, notice }) {
   );
 }
 
-function Workspace({ user, onLogout }) {
+function Workspace({ user, onLogout, onSession }) {
   const staff = ["ADMIN", "RECEPTION"].includes(user.role);
   return (
     <div className="workspace">
@@ -288,6 +290,10 @@ function Workspace({ user, onLogout }) {
               Khách hàng & thiết bị
             </NavLink>
           ) : null}
+          <NavLink to="/account">
+            <UsersRound size={19} aria-hidden="true" />
+            Tài khoản của tôi
+          </NavLink>
           <NavLink to="/track">
             <Search size={19} aria-hidden="true" />
             Tra cứu bằng mã
@@ -324,6 +330,10 @@ function Workspace({ user, onLogout }) {
         </header>
         <main id="main" className="content" tabIndex={-1}>
           <Routes>
+            <Route
+              path="/account"
+              element={<AccountPage user={user} onChanged={onSession} />}
+            />
             <Route path="/tickets" element={<Tickets user={user} />} />
             <Route path="/tickets/:id" element={<TicketDetail user={user} />} />
             <Route
@@ -362,6 +372,11 @@ function App() {
     [loading, setLoading] = useState(true),
     [notice, setNotice] = useState("");
   const navigate = useNavigate();
+  function session(identity, token) {
+    sessionStorage.setItem("repair.token", token);
+    setUser(identity);
+    setNotice("");
+  }
   function logout() {
     sessionStorage.removeItem("repair.token");
     setUser(null);
@@ -376,7 +391,7 @@ function App() {
     };
     window.addEventListener("repair-session-expired", expired);
     if (sessionStorage.getItem("repair.token"))
-      api("/auth/me")
+      api("/auth/session")
         .then((value) => {
           if (active) setUser(value);
         })
@@ -392,6 +407,24 @@ function App() {
       window.removeEventListener("repair-session-expired", expired);
     };
   }, []);
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    const check = () => {
+      const token = sessionStorage.getItem("repair.token");
+      api("/auth/session", { token })
+        .then((identity) => {
+          if (active && token === sessionStorage.getItem("repair.token"))
+            setUser(identity);
+        })
+        .catch(() => {});
+    };
+    const timer = setInterval(check, 30000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [user?.id]);
   if (loading) return <p className="loading">Đang mở không gian làm việc…</p>;
   return (
     <Routes>
@@ -400,14 +433,17 @@ function App() {
         path="*"
         element={
           user ? (
-            <Workspace user={user} onLogout={logout} />
+            user.must_change_password ? (
+              <AccountPage user={user} onChanged={session} onLogout={logout} />
+            ) : (
+              <Workspace user={user} onLogout={logout} onSession={session} />
+            )
           ) : (
             <Login
               notice={notice}
+              onAttempt={() => setNotice("")}
               onLogin={(identity, token) => {
-                sessionStorage.setItem("repair.token", token);
-                setUser(identity);
-                setNotice("");
+                session(identity, token);
                 navigate("/tickets");
               }}
             />

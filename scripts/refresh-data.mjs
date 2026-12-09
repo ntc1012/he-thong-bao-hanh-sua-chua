@@ -73,7 +73,7 @@ async function api(method, path, body, token) {
     body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(10000),
   });
   const data = result.status === 204 ? null : await result.json();
-  assert(result.ok, method + ' ' + path + ' failed with ' + result.status + ' ' + data?.error);
+  if(!result.ok)throw Object.assign(new Error(method + ' ' + path + ' failed with ' + result.status + ' ' + data?.error),{status:result.status});
   return data;
 }
 async function adminToken() {
@@ -151,8 +151,26 @@ async function seed(freshSetup = false) {
   const tokens = new Map();
   async function accountToken(username) {
     if (!tokens.has(username)) {
-      const { password } = accounts[username];
-      tokens.set(username, (await api('POST', '/auth/login', { username, password })).token);
+      const account=accounts[username];
+      let result;
+      if(account.pending_password){
+        try{result=await api('POST','/auth/login',{username,password:account.pending_password});}
+        catch(error){if(error.status!==401)throw error;}
+      }
+      if(!result)result=await api('POST','/auth/login',{username,password:account.password});
+      if(result.must_change_password){
+        account.pending_password ||= 'SuaMay!'+randomBytes(12).toString('hex');
+        // Save the candidate first so setup can recover if the password response is lost.
+        writeFileSync(accountPath,JSON.stringify(accounts,null,2));
+        result=await api('POST','/auth/password',{current_password:account.password,new_password:account.pending_password},result.token);
+      }
+      if(account.pending_password){
+        account.password=account.pending_password;
+        account.must_change_password=false;
+        delete account.pending_password;
+        writeFileSync(accountPath,JSON.stringify(accounts,null,2));
+      }
+      tokens.set(username,result.token);
     }
     return tokens.get(username);
   }
