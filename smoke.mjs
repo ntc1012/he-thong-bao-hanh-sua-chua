@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 
 assert.equal(process.env.ALLOW_TEST_DATA, '1', 'Smoke tests create fixture records. Use a separate test environment and explicitly set ALLOW_TEST_DATA=1.');
+const apiBase = process.env.API_BASE_URL || 'http://localhost:8080';
 
 async function call(method,path,status,body,token) {
-  const response=await fetch('http://localhost:8080/api'+path,{
+  const response=await fetch(apiBase+'/api'+path,{
     method,
     headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},
     body:body?JSON.stringify(body):undefined
@@ -62,9 +63,13 @@ async function call(method,path,status,body,token) {
   await call('GET','/tickets/'+ticket.id,401);
   assert.equal((await call('GET','/tickets/'+ticket.id+'/history',200,null,token)).length,1);
   await call('PATCH','/tickets/'+ticket.id+'/status',409,{status:'DONE'},token);
-  const results=await Promise.all([1,2].map(async()=>{const r=await fetch('http://localhost:8080/api/tickets/'+ticket.id+'/status',{method:'PATCH',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({status:'CANCELLED'})});return r.status;}));
-  assert.deepEqual(results.sort(),[200,409]);
-  assert.equal((await call('GET','/tickets/'+ticket.id+'/history',200,null,token)).length,2);
+  const results=await Promise.all([1,2].map(async()=>{const r=await fetch(apiBase+'/api/tickets/'+ticket.id+'/status',{method:'PATCH',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({status:'CANCELLED',note:'Khách xin nhận lại máy.'})});return r.status;}));
+  assert.ok(results.every(status=>[200,202].includes(status)));
+  for(let attempt=0;attempt<30;attempt++){
+    if((await call('GET','/tickets/'+ticket.id,200,null,token)).status==='CANCELLED')break;
+    await new Promise(resolve=>setTimeout(resolve,500));
+  }
+  assert.equal((await call('GET','/tickets/'+ticket.id+'/history',200,null,token)).length,3);
   console.log('PASS week 3: warranty lookup, ticket creation, public tracking, ownership, permissions, concurrent transitions and history');
 }
 

@@ -1,5 +1,13 @@
 # Hệ thống tiếp nhận bảo hành và sửa chữa thiết bị
 
+Mở Docker Desktop, tải repo và chạy PowerShell tại thư mục dự án:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+Lệnh tự tạo `.env` nếu chưa có, dựng dịch vụ và nạp dữ liệu mẫu vào DB trống. Chạy lại giữ nguyên cấu hình, mật khẩu và dữ liệu đã dùng. Mở http://localhost:5173; mật khẩu admin/reception ở `.env`, tài khoản nhân viên/khách mẫu ở `.local-data/accounts.json`. Không cần cài Node.js trên máy người thử.
+
 ## Giao diện sử dụng
 
 Sau khi Docker Compose chạy, mở http://localhost:5173. React gọi API qua cùng địa chỉ, Nginx chuyển tiếp đến Gateway. Bản build chứa font Inter cục bộ, hỗ trợ tiếng Việt. Giao diện thích ứng với điện thoại và máy tính bảng.
@@ -17,6 +25,8 @@ Phiên đăng nhập lưu trong `sessionStorage` của từng tab. Tải lại t
 Để phát triển giao diện, chạy `npm ci` và `npm run dev` trong thư mục `frontend`. Vite chuyển tiếp API đến Gateway tại cổng 8080. `npm run build` tạo bản build. Bộ smoke/E2E ghi dữ liệu chỉ được chạy trong môi trường kiểm thử riêng và yêu cầu đặt rõ `ALLOW_TEST_DATA=1`. Không chạy trên bộ dữ liệu vận hành đang dùng. Trình duyệt kiểm thử cần Chromium qua `npx playwright install chromium`.
 
 Bộ dữ liệu tự tạo sát nghiệp vụ đã thay dữ liệu kiểm thử cũ. Tài khoản kỹ thuật viên có tên `kt.nguyenminh`, `kt.tranquanghuy`, `kt.lehoangnam`; mật khẩu riêng trên máy nằm trong `.local-data/accounts.json`. Xem [dữ liệu vận hành](docs/du-lieu-van-hanh.md) để biết hồ sơ được giữ lại, sao lưu và cách xác minh không tạo thêm dữ liệu kiểm thử.
+
+Đợt P0 đầu tiên bổ sung hủy phiếu đang chờ duyệt/đã duyệt/đang sửa kèm lý do và hoàn kho đúng một lần; phân công lại khi đang xử lý có lý do và lịch sử. Khi dịch vụ phụ thuộc tạm ngừng, yêu cầu được lưu và tự tiếp tục, giao diện hiển thị trạng thái chờ. Báo giá chưa phản hồi quá `QUOTE_RESPONSE_DAYS` ngày (mặc định 7) được kiểm tra và tự hủy; quyết định đã lưu của khách được bảo toàn. Xem [phạm vi, kiểm thử và các đợt P0 tiếp theo](docs/p0-2026-12-09.md).
 
 Mốc tuần 1 dựng đường gọi Gateway → Customer Service → MySQL. API kiểm tra kết nối dùng truy vấn `SELECT 1` trên `customer_db`. Chỉ Gateway mở cổng ra máy chủ.
 

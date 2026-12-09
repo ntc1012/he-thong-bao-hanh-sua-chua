@@ -20,6 +20,8 @@ Thông tin công việc được quản lý theo phiếu, serial thiết bị, k
 
 Lễ tân và quản lý có danh bạ khách hàng tìm theo liên hệ hoặc thiết bị. Hồ sơ tập hợp thiết bị và lịch sử sửa chữa, cho phép cập nhật liên hệ, chỉnh thiết bị, kiểm tra bảo hành và tiếp nhận lại từ dữ liệu đã lưu.
 
+Lễ tân và quản lý được phân công lại phiếu đang xử lý, lưu lý do và lịch sử bàn giao. Hủy phiếu trước bước hoàn tất cần lý do và hoàn lại linh kiện đã trừ đúng một lần. Yêu cầu phân công/hủy được lưu để tiếp tục sau mất kết nối; giao diện tự cập nhật trong thời gian chờ. Báo giá không phản hồi quá hạn mặc định 7 ngày được kiểm tra để tự hủy, đồng thời giữ quyết định khách đã lưu khi đồng bộ bị lỗi.
+
 ## Capabilities and Constraints
 
 React và Vite gọi REST API qua Gateway. Backend gồm các service Node.js với DB MySQL riêng. Token có hạn một giờ và phiên giao diện được lưu trong sessionStorage. Báo giá được duyệt bởi khách sở hữu phiếu, trừ kho trong giao dịch và chống trừ lặp. Notification hiện dùng kênh log với cơ chế gửi lại. Mỗi phiếu có một báo giá và linh kiện trong bảo hành được tính 0 đồng trong bản demo.

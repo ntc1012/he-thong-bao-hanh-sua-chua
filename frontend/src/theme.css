@@ -447,7 +447,8 @@ tbody tr:hover {
   color: #5360a4;
   background: #f0f0fc;
 }
-.status-QUOTED {
+.status-QUOTED,
+.status-CANCELLING {
   color: #91590d;
   background: #fff3dc;
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Link,
   useNavigate,
@@ -635,26 +635,50 @@ export function TicketDetail({ user }) {
   const refresh = () => setVersion((value) => value + 1);
   const staff = ["ADMIN", "RECEPTION"].includes(user.role);
   const state = useLoad(async () => {
-    const [ticket, history, quotes, notifications] = await Promise.all([
-      api("/tickets/" + id),
+    const ticket = await api("/tickets/" + id);
+    const [history, quotes, notifications] = await Promise.all([
       api("/tickets/" + id + "/history"),
-      api("/quotes?ticketId=" + id),
+      api("/quotes?ticketId=" + id).catch((error) => {
+        if (ticket.status === "CANCELLING" && error.status === 503) return null;
+        throw error;
+      }),
       api("/notifications?ticketId=" + id)
         .then((rows) => ({ rows, error: null }))
         .catch((error) => ({ rows: [], error })),
     ]);
     const [quote, parts, technicians, assignment, notes] = await Promise.all([
-      quotes.length ? api("/quotes/" + quotes[0].id) : null,
-      user.role !== "CUSTOMER" ? api("/parts") : [],
+      quotes?.length
+        ? api("/quotes/" + quotes[0].id).catch((error) => {
+            if (ticket.status === "CANCELLING" && error.status === 503)
+              return null;
+            throw error;
+          })
+        : null,
+      user.role !== "CUSTOMER"
+        ? api("/parts").catch((error) => {
+            if (ticket.status === "CANCELLING" && error.status === 503)
+              return [];
+            throw error;
+          })
+        : [],
       staff ? api("/auth/technicians") : [],
       user.role !== "CUSTOMER"
         ? api("/assignments/" + id).catch((err) => {
-            if (err.status === 404) return null;
+            if (
+              err.status === 404 ||
+              (ticket.assignment_pending && err.status === 503)
+            )
+              return null;
             throw err;
           })
         : null,
       api("/technician-tickets/" + id).catch((err) => {
-        if (err.status === 403 || err.status === 404) return null;
+        if (
+          err.status === 403 ||
+          err.status === 404 ||
+          (ticket.assignment_pending && err.status === 503)
+        )
+          return null;
         throw err;
       }),
     ]);
@@ -662,6 +686,8 @@ export function TicketDetail({ user }) {
       ticket,
       history,
       quote,
+      quoteUnavailable:
+        quotes === null || (Boolean(quotes?.length) && quote === null),
       notifications: notifications.rows,
       notificationError: notifications.error,
       parts,
@@ -672,6 +698,15 @@ export function TicketDetail({ user }) {
       device: ticket.device,
     };
   }, [id, version, user.id]);
+  useEffect(() => {
+    if (
+      state.data?.ticket.status !== "CANCELLING" &&
+      !state.data?.ticket.assignment_pending
+    )
+      return;
+    const timer = setInterval(refresh, 3000);
+    return () => clearInterval(timer);
+  }, [state.data?.ticket.status, state.data?.ticket.assignment_pending]);
   return (
     <>
       <Link className="text-link back-link" to="/tickets">
@@ -682,6 +717,7 @@ export function TicketDetail({ user }) {
           ticket,
           history,
           quote,
+          quoteUnavailable,
           notifications,
           notificationError,
           parts,
@@ -692,18 +728,23 @@ export function TicketDetail({ user }) {
           device,
         }) => {
           const technician = user.role === "TECHNICIAN";
-          const next = technician
-            ? {
-                RECEIVED: ["DIAGNOSING", "Bắt đầu chẩn đoán"],
-                APPROVED: ["REPAIRING", "Bắt đầu sửa chữa"],
-                REPAIRING: ["DONE", "Hoàn tất sửa chữa"],
-              }[ticket.status]
-            : staff
-              ? {
-                  DONE: ["DELIVERED", "Xác nhận trả máy"],
-                  REJECTED: ["DELIVERED", "Trả máy cho khách"],
-                }[ticket.status]
-              : null;
+          const nextStatus = ticket.actions?.transitions.find(
+            (status) => status !== "CANCELLED",
+          );
+          const next = nextStatus
+            ? [
+                nextStatus,
+                {
+                  DIAGNOSING: "Bắt đầu chẩn đoán",
+                  REPAIRING: "Bắt đầu sửa chữa",
+                  DONE: "Hoàn tất sửa chữa",
+                  DELIVERED:
+                    ticket.status === "REJECTED"
+                      ? "Trả máy cho khách"
+                      : "Xác nhận trả máy",
+                }[nextStatus],
+              ]
+            : null;
           return (
             <>
               <div className="page-heading">
@@ -719,6 +760,18 @@ export function TicketDetail({ user }) {
                 </div>
               </div>
               <TicketJourney status={ticket.status} history={history} />
+              {ticket.status === "CANCELLING" ? (
+                <p className="message" role="status">
+                  Yêu cầu hủy đã được ghi nhận. Hệ thống đang hoàn tất xử lý kho
+                  và sẽ tự cập nhật phiếu.
+                </p>
+              ) : null}
+              {ticket.assignment_pending ? (
+                <p className="message" role="status">
+                  Yêu cầu phân công đã được ghi nhận. Vui lòng chờ hoàn tất bàn
+                  giao trước khi tiếp tục xử lý phiếu.
+                </p>
+              ) : null}
               <div className="detail-grid">
                 <div className="stack">
                   <Panel title="Thông tin tiếp nhận">
@@ -768,17 +821,17 @@ export function TicketDetail({ user }) {
                       <p>{ticket.issue}</p>
                     </div>
                   </Panel>
-                  {staff &&
-                  ["RECEIVED", "DIAGNOSING"].includes(ticket.status) ? (
+                  {ticket.actions?.can_reassign ? (
                     <Panel title="Phân công kỹ thuật viên">
                       <ActionForm
                         submit="Lưu phân công"
                         onSubmit={(values) =>
-                          api("/assignments", {
+                          api("/tickets/" + ticket.id + "/assignment", {
                             method: "POST",
                             body: {
                               ticket_id: ticket.id,
                               technician_id: Number(values.technician_id),
+                              reason: values.reason || null,
                             },
                           })
                         }
@@ -800,7 +853,44 @@ export function TicketDetail({ user }) {
                             ))}
                           </select>
                         </Field>
+                        {assignment ? (
+                          <Field
+                            label="Lý do phân công lại"
+                            name="reason"
+                            required
+                            maxLength={1000}
+                            placeholder="Ví dụ: kỹ thuật viên đổi ca, cần chuyển người xử lý"
+                          />
+                        ) : null}
                       </ActionForm>
+                    </Panel>
+                  ) : null}
+                  {assignment?.history?.length ? (
+                    <Panel title="Lịch sử phân công">
+                      <ol className="timeline">
+                        {assignment.history.map((event) => (
+                          <li key={event.id}>
+                            <strong>
+                              {event.from_technician_id
+                                ? (event.from_username ||
+                                    "KTV #" + event.from_technician_id) + " → "
+                                : "Giao cho "}
+                              {event.to_username ||
+                                technicians.find(
+                                  (row) => row.id === event.to_technician_id,
+                                )?.username ||
+                                "KTV #" + event.to_technician_id}
+                            </strong>
+                            <time>{date(event.assigned_at)}</time>
+                            {event.assigned_by_username ? (
+                              <p>
+                                Người phân công: {event.assigned_by_username}
+                              </p>
+                            ) : null}
+                            {event.reason ? <p>{event.reason}</p> : null}
+                          </li>
+                        ))}
+                      </ol>
                     </Panel>
                   ) : null}
                   {next ? (
@@ -841,7 +931,9 @@ export function TicketDetail({ user }) {
                         <small>{date(row.created_at)}</small>
                       </div>
                     ))}
-                    {technician && ticket.status === "DIAGNOSING" ? (
+                    {technician &&
+                    !ticket.assignment_pending &&
+                    ticket.status === "DIAGNOSING" ? (
                       <ActionForm
                         submit="Lưu chẩn đoán"
                         onSubmit={(values) =>
@@ -877,6 +969,7 @@ export function TicketDetail({ user }) {
                       </ActionForm>
                     ) : null}
                     {technician &&
+                    !ticket.assignment_pending &&
                     ["DIAGNOSING", "REPAIRING"].includes(ticket.status) ? (
                       <ActionForm
                         submit="Ghi tiến độ"
@@ -900,7 +993,11 @@ export function TicketDetail({ user }) {
                     ) : null}
                   </Panel>
                   <Panel title="Báo giá">
-                    {quote ? (
+                    {quoteUnavailable ? (
+                      <Empty>
+                        Đang chờ kết nối lại dịch vụ kho để cập nhật báo giá.
+                      </Empty>
+                    ) : quote ? (
                       <>
                         <div className="quote-summary">
                           <div>
@@ -913,6 +1010,7 @@ export function TicketDetail({ user }) {
                                 PENDING: "Chờ khách duyệt",
                                 APPROVED: "Đã duyệt",
                                 REJECTED: "Đã từ chối",
+                                CANCELLED: "Đã hủy báo giá",
                               }[quote.status]
                             }
                           </span>
@@ -946,7 +1044,8 @@ export function TicketDetail({ user }) {
                           </table>
                         </div>
                         {user.role === "CUSTOMER" &&
-                        ticket.status === "QUOTED" ? (
+                        ticket.status === "QUOTED" &&
+                        !ticket.assignment_pending ? (
                           <div className="decision-forms">
                             {quote.status !== "REJECTED" ? (
                               <ActionForm
@@ -1002,7 +1101,9 @@ export function TicketDetail({ user }) {
                           />
                         ) : null}
                       </>
-                    ) : staff && ticket.status === "DIAGNOSING" ? (
+                    ) : staff &&
+                      !ticket.assignment_pending &&
+                      ticket.status === "DIAGNOSING" ? (
                       <QuoteBuilder
                         ticket={ticket}
                         parts={parts}
@@ -1012,13 +1113,13 @@ export function TicketDetail({ user }) {
                       <Empty>Chưa có báo giá cho phiếu này.</Empty>
                     )}
                   </Panel>
-                  {staff &&
-                  ["RECEIVED", "DIAGNOSING"].includes(ticket.status) ? (
+                  {ticket.actions?.transitions.includes("CANCELLED") ? (
                     <details className="cancel-section">
-                      <summary>Hủy phiếu tiếp nhận</summary>
+                      <summary>Hủy phiếu sửa chữa</summary>
                       <p>
                         Phiếu sẽ chuyển sang trạng thái đã hủy. Lịch sử được lưu
-                        lại.
+                        lại. Linh kiện của báo giá đã duyệt sẽ được hoàn lại kho
+                        một lần.
                       </p>
                       <ActionForm
                         submit="Xác nhận hủy phiếu"

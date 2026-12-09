@@ -1,4 +1,8 @@
 const messages = {
+  TICKET_BUSY: "Phiếu đang được cập nhật. Vui lòng chờ rồi thử lại.",
+  CANCEL_REASON_REQUIRED: "Vui lòng nhập lý do hủy phiếu.",
+  REASSIGN_REASON_REQUIRED: "Vui lòng nhập lý do đổi kỹ thuật viên.",
+  QUOTE_CANCELLED: "Phiếu đang hủy hoặc đã hủy. Báo giá không còn hiệu lực.",
   INVALID_CREDENTIALS: "Tên đăng nhập hoặc mật khẩu chưa đúng.",
   INVALID_TOKEN: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
   FORBIDDEN: "Bạn chưa được cấp quyền thực hiện thao tác này.",

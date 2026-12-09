@@ -36,6 +36,10 @@ app.get('/auth/users', requireAdmin, async (req, res) => {
 });
 app.get('/auth/technicians', async (req,res) => {
   try {
+    if(process.env.SERVICE_KEY && req.headers['x-service-key']===process.env.SERVICE_KEY){
+      const [users]=await db.query("SELECT id,username,role FROM users WHERE role='TECHNICIAN' ORDER BY id");
+      return res.json(users);
+    }
     const token = /^Bearer (\S+)$/i.exec(req.headers.authorization || '')?.[1];
     const {payload} = await jwtVerify(token,key,{algorithms:['HS256'],issuer:'repair-auth',audience:'repair-gateway'});
     if (!['ADMIN','RECEPTION'].includes(payload.role)) return res.status(403).json({error:'FORBIDDEN'});

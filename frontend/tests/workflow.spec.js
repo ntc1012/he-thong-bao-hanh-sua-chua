@@ -80,11 +80,12 @@ test("four roles complete a repair through the React interface", async ({
   };
   const login = async (username, password) => {
     const context = await browser.newContext({
+      baseURL: process.env.E2E_BASE_URL || "http://127.0.0.1:5173",
       viewport: { width: 1440, height: 1000 },
     });
     const page = await context.newPage();
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto("http://127.0.0.1:5173");
+    await page.goto("/");
     await page.getByLabel("Tên đăng nhập", { exact: true }).fill(username);
     await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
@@ -378,7 +379,7 @@ test("four roles complete a repair through the React interface", async ({
     viewport: { width: 390, height: 844 },
   });
   const track = await publicContext.newPage();
-  await track.goto("http://127.0.0.1:5173/#/track");
+  await track.goto((process.env.E2E_BASE_URL || "http://127.0.0.1:5173") + "/#/track");
   await track.getByLabel("Mã phiếu", { exact: true }).fill(code);
   await track
     .getByRole("button", { name: "Tra cứu phiếu", exact: true })

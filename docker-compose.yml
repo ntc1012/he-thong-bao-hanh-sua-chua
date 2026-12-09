@@ -48,6 +48,7 @@ services:
     build: ./services/auth-service
     restart: on-failure
     environment:
+      SERVICE_KEY: ${SERVICE_KEY:?Set service key}
       PORT: "3001"
       DB_HOST: auth-mysql
       DB_USER: auth
@@ -138,6 +139,8 @@ services:
     build: ./services/ticket-service
     restart: on-failure
     environment:
+      PARTS_URL: http://parts-service:3007
+      QUOTE_RESPONSE_DAYS: ${QUOTE_RESPONSE_DAYS:-7}
       SERVICE_KEY: ${SERVICE_KEY:?Set service key}
       NOTIFICATION_URL: http://notification-service:3008
       PORT: "3005"
@@ -172,6 +175,7 @@ services:
     build: ./services/technician-service
     restart: on-failure
     environment:
+      SERVICE_KEY: ${SERVICE_KEY:?Set service key}
       PORT: "3006"
       DB_HOST: technician-mysql
       DB_USER: technician
@@ -256,7 +260,7 @@ services:
   gateway:
     build: ./gateway
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
     environment:
       NOTIFICATION_URL: http://notification-service:3008
       PARTS_URL: http://parts-service:3007
@@ -272,7 +276,7 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "127.0.0.1:5173:80"
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
     depends_on:
       gateway:
         condition: service_started

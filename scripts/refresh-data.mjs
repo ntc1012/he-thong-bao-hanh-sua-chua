@@ -68,7 +68,7 @@ function deletion(table, column, ids) {
   return ids.length ? [[`DELETE FROM ${table} WHERE ${column} IN (${ids.map(() => '?').join(',')})`, ids]] : [];
 }
 async function api(method, path, body, token) {
-  const result = await fetch('http://127.0.0.1:8080/api' + path, {
+  const result = await fetch((process.env.API_BASE_URL || 'http://127.0.0.1:8080') + '/api' + path, {
     method, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(10000),
   });
@@ -126,12 +126,27 @@ async function clean() {
   }
 }
 
-async function seed() {
-  assert(existsSync('.local-data/cleanup-complete.json'), 'Complete reviewed fixture cleanup first.');
+async function seed(freshSetup = false) {
+  if (!freshSetup) assert(existsSync('.local-data/cleanup-complete.json'), 'Complete reviewed fixture cleanup first.');
   const fixture = JSON.parse(readFileSync('data/operational-sample.json', 'utf8'));
-  const accounts = await prepareAccounts(), admin = await adminToken();
+  const admin = await adminToken();
   const statePath = '.local-data/operational-data.json';
   const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) : { customers: {}, devices: {}, tickets: {}, parts: {} };
+  if (freshSetup) {
+    const [users, ...records] = await Promise.all(['/auth/users', '/customers', '/devices', '/tickets', '/parts', '/warranty/policies'].map((path) => api('GET', path, undefined, admin)));
+    if (state.completedAt) {
+      assert(records.some((rows) => rows.length), 'Saved setup state exists but database is empty. Check Docker project and volumes; no data was changed.');
+      console.log('Sample data already initialized; kept existing records and passwords unchanged.');
+      return;
+    }
+    const savedAccounts = existsSync(accountPath) ? JSON.parse(readFileSync(accountPath, 'utf8')) : {};
+    const unknownUsers = users.some((user) => !['admin', 'reception'].includes(user.username) && savedAccounts[user.username]?.id !== user.id);
+    if (!existsSync(statePath) && (unknownUsers || records.some((rows) => rows.length))) {
+      console.log('Existing application data detected; sample import skipped. No records were replaced.');
+      return;
+    }
+  }
+  const accounts = await prepareAccounts();
   const save = () => writeFileSync(statePath, JSON.stringify(state, null, 2));
   const tokens = new Map();
   async function accountToken(username) {
@@ -253,6 +268,8 @@ if (process.argv.includes('--inspect')) {
   await clean();
 } else if (process.argv.includes('--seed')) {
   await seed();
+} else if (process.argv.includes('--setup-seed')) {
+  await seed(true);
 } else if (process.argv.includes('--verify')) {
   verify();
 } else if (process.argv.includes('--plan')) {
@@ -263,5 +280,5 @@ if (process.argv.includes('--inspect')) {
   assert(!plan.users.includes(77));
   console.log(JSON.stringify({ counts: Object.fromEntries(Object.entries(plan).map(([key, rows]) => [key, rows.length])), retainedTickets: data.ticket.tickets.filter((row) => !plan.tickets.includes(row.id)), reassign: plan.reassign }, null, 2));
 } else {
-  assert.fail('Use --inspect, --plan <backup.json>, --apply, --seed or --verify.');
+  assert.fail('Use --inspect, --plan <backup.json>, --apply, --seed, --setup-seed or --verify.');
 }

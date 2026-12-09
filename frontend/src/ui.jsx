@@ -18,6 +18,7 @@ export const statuses = {
   DELIVERED: "Đã trả máy",
   REJECTED: "Từ chối sửa",
   CANCELLED: "Đã hủy",
+  CANCELLING: "Đang hủy phiếu",
 };
 export const roles = {
   ADMIN: "Quản lý",
@@ -69,12 +70,11 @@ export function TicketJourney({ status, history }) {
     "DONE",
     "DELIVERED",
   ];
-  const steps =
-    status === "CANCELLED"
-      ? [...new Set(history.map((event) => event.to_status))]
-      : completed.has("REJECTED")
-        ? ["RECEIVED", "DIAGNOSING", "QUOTED", "REJECTED", "DELIVERED"]
-        : standard;
+  const steps = ["CANCELLED", "CANCELLING"].includes(status)
+    ? [...new Set(history.map((event) => event.to_status))]
+    : completed.has("REJECTED")
+      ? ["RECEIVED", "DIAGNOSING", "QUOTED", "REJECTED", "DELIVERED"]
+      : standard;
   return (
     <nav className="repair-journey" aria-label="Tiến trình sửa chữa">
       <ol>

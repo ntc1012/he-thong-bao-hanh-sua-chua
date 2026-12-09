@@ -17,7 +17,7 @@ export function createGateway(customerUrl) {
     const technician=/^\/api\/(assignments(?:\/\d+)?|diagnoses|progress|technicians\/\d+\/tickets|technician-tickets\/\d+)$/.test(path);
     const customers=/^\/api\/customers(?:\/\d+)?$/.test(path);
     const devices=/^\/api\/devices(?:\/\d+|\/serial\/[^/]+)?$/.test(path);
-    const tickets=/^\/api\/tickets(?:\/\d+(?:\/(?:status|history))?|\/track\/[a-f0-9]{32})?$/.test(path);
+    const tickets=/^\/api\/tickets(?:\/\d+(?:\/(?:status|history|assignment))?|\/track\/[a-f0-9]{32})?$/.test(path);
     const warranty=/^\/api\/warranty\/(check|policies)$/.test(path);
     const track=req.method==='GET' && /^\/api\/tickets\/track\/[a-f0-9]{32}$/.test(path);
     if(!(health || account || customers || devices || tickets || warranty || technician || customerAccount || parts || notifications))return send(404,'{"error":"NOT_FOUND"}');
