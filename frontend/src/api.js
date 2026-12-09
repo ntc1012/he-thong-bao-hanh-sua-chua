@@ -1,4 +1,11 @@
 const messages = {
+  DRAFT_ALREADY_EXISTS: "Phiếu đã có bản nháp. Hãy mở bản nháp để chỉnh sửa.",
+  QUOTE_NOT_DRAFT: "Chỉ có thể sửa bản nháp. Hãy tạo phiên bản mới.",
+  STALE_DRAFT: "Bản nháp vừa được người khác sửa. Hãy tải lại phiếu trước khi lưu.",
+  STALE_QUOTE: "Báo giá đang áp dụng đã thay đổi. Hãy tải lại và kiểm tra bản nháp.",
+  QUOTE_EXPIRED: "Báo giá đã hết hạn. Vui lòng liên hệ lễ tân để phát hành phiên bản mới.",
+  INVALID_EXPIRY: "Hạn phản hồi phải nằm trong tương lai, tối đa một năm.",
+  INVALID_MONEY: "Kiểm tra số tiền: dùng số đồng nguyên và giảm giá không vượt tổng chi phí.",
   TICKET_BUSY: "Phiếu đang được cập nhật. Vui lòng chờ rồi thử lại.",
   CANCEL_REASON_REQUIRED: "Vui lòng nhập lý do hủy phiếu.",
   REASSIGN_REASON_REQUIRED: "Vui lòng nhập lý do đổi kỹ thuật viên.",

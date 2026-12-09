@@ -60,7 +60,14 @@ async function prepare(desired) {
   if (desired === 'DELIVERED') await call('PATCH', '/tickets/' + ticket.id + '/status', { status: 'DELIVERED' }, admin);
   return ticket;
 }
-const cancel = (ticket, token = reception, note = 'Khách yêu cầu ngừng sửa chữa.') => call('PATCH', '/tickets/' + ticket.id + '/status', { status: 'CANCELLED', note }, token, [200, 202]);
+const cancel = async (ticket, token = reception, note = 'Khách yêu cầu ngừng sửa chữa.') => {
+  for(let attempt=0;attempt<30;attempt++){
+    const result=await call('PATCH','/tickets/'+ticket.id+'/status',{status:'CANCELLED',note},token,[200,202,409]);
+    if(result.error!=='TICKET_BUSY')return result;
+    await new Promise(resolve=>setTimeout(resolve,250));
+  }
+  assert.fail('Cancellation must proceed after the pending quote command');
+};
 const cancelled = async (ticket) => until(async () => (await ticketData(ticket)).status === 'CANCELLED', 'Cancellation must finish');
 
 for (const status of ['RECEIVED', 'DIAGNOSING', 'QUOTED', 'APPROVED', 'REPAIRING', 'REJECTED']) {
@@ -180,13 +187,14 @@ assert.equal(await stock(), beforeOutage);
 console.log('PASS persisted cancellation resumes after parts outage and ticket-service restart');
 
 const expired = await prepare('QUOTED'), valid = await prepare('QUOTED');
+sql('parts',"UPDATE quotes SET valid_until=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 1 DAY) WHERE id=?",[expired.quote.id]);
 sql('ticket', "UPDATE ticket_history SET changed_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 10 DAY) WHERE ticket_id=? AND to_status='QUOTED'", [expired.id]);
 compose('restart', 'ticket-service');
 await cancelled(expired);
 assert.equal((await ticketData(valid)).status, 'QUOTED');
 const expiryHistory = await call('GET', '/tickets/' + expired.id + '/history', undefined, admin);
 assert.equal(expiryHistory.at(-1).changed_by, null);
-assert.match(expiryHistory.at(-1).note, /7 ngày/);
+assert.match(expiryHistory.at(-1).note, /quá hạn/);
 console.log('PASS automatic quote expiration with system actor, valid quote retained');
 
 for (const decision of ['APPROVED', 'REJECTED']) {

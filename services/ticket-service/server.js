@@ -1,6 +1,7 @@
 ﻿import express from 'express';
 import mysql from 'mysql2/promise';
 import {actionsFor,canTransition} from './workflow.mjs';
+import {installQuoteWorkflow} from './quote-workflow.mjs';
 const db = mysql.createPool({host:process.env.DB_HOST,user:process.env.DB_USER,database:process.env.DB_NAME,password:process.env.DB_PASSWORD,dateStrings:true});
 const app = express();
 app.use(express.json({limit:'16kb'}));
@@ -33,7 +34,8 @@ async function recordHistory(connection,ticketId,from,to,note,userId) {
   const [result]=await connection.execute('INSERT INTO ticket_history(ticket_id,from_status,to_status,note,changed_by) VALUES(?,?,?,?,?)',[ticketId,from,to,note,userId]);
   await connection.execute('INSERT INTO notification_outbox(event_id,ticket_id,content) VALUES(?,?,?)',[result.insertId,ticketId,'Phiếu #'+ticketId+' chuyển sang '+to]);
 }
-async function requestCancellation(ticketId,reason,user,expiredOnly=false) {
+const quoteWorkflow=await installQuoteWorkflow(db,app,recordHistory);
+async function requestCancellation(ticketId,reason,user,expiredOnly=false,deadlineExpired=false) {
   const connection=await db.getConnection();
   try {
     await connection.beginTransaction();
@@ -46,11 +48,11 @@ async function requestCancellation(ticketId,reason,user,expiredOnly=false) {
       await connection.rollback();return ticket;
     }
     const [[assigning]]=await connection.execute('SELECT ticket_id FROM assignment_intents WHERE ticket_id=? AND completed_at IS NULL',[ticketId]);
-    if(assigning){const error=new Error('Assignment pending');error.status=409;error.code='TICKET_BUSY';throw error;}
+    if(assigning || await quoteWorkflow.pending(connection,ticketId)){const error=new Error('Operation pending');error.status=409;error.code='TICKET_BUSY';throw error;}
     if(!canTransition(user.role,ticket.status,'CANCELLED')){const error=new Error('Invalid transition');error.status=409;throw error;}
     if(expiredOnly){
       const [[expired]]=await connection.execute(`SELECT MAX(changed_at)<=DATE_SUB(UTC_TIMESTAMP(),INTERVAL ${responseDays} DAY) AS expired FROM ticket_history WHERE ticket_id=? AND to_status='QUOTED'`,[ticketId]);
-      if(ticket.status!=='QUOTED' || !expired.expired){await connection.rollback();return null;}
+      if(ticket.status!=='QUOTED' || (!deadlineExpired && !expired.expired)){await connection.rollback();return null;}
     }
     await connection.execute('INSERT INTO cancellation_intents(ticket_id,reason,requested_by,mode,operation_id) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE reason=VALUES(reason),requested_by=VALUES(requested_by),mode=VALUES(mode),operation_id=VALUES(operation_id),requested_at=CURRENT_TIMESTAMP,completed_at=NULL,last_error=NULL,outcome=NULL',[ticketId,reason,user.id,expiredOnly?'EXPIRY':'MANUAL',randomUUID()]);
     await connection.execute("UPDATE tickets SET status='CANCELLING' WHERE id=?",[ticketId]);
@@ -71,7 +73,7 @@ async function finishCancellation(ticketId) {
     if(!result.ok)throw Error('Parts cancellation returned '+result.status);
     const outcome=await result.json();
     const decided=outcome.outcome==='DECIDED';
-    if(decided && !['APPROVED','REJECTED'].includes(outcome.status))throw Error('Unexpected persisted quote decision');
+    if(decided && !['APPROVED','REJECTED','REPAIRING','QUOTED','DIAGNOSING'].includes(outcome.status))throw Error('Unexpected persisted quote decision');
     const connection=await db.getConnection();
     try {
       await connection.beginTransaction();
@@ -79,7 +81,7 @@ async function finishCancellation(ticketId) {
       const [[current]]=await connection.execute('SELECT operation_id FROM cancellation_intents WHERE ticket_id=? AND completed_at IS NULL',[ticketId]);
       if(ticket.status==='CANCELLING' && current && current.operation_id===intent.operation_id) {
         const status=decided?outcome.status:'CANCELLED';
-        const note=decided?'Đã khôi phục quyết định báo giá của khách; không hủy do quá hạn.':intent.mode==='EXPIRY'?'Tự động hủy: khách chưa phản hồi báo giá sau '+responseDays+' ngày.':intent.reason;
+        const note=decided?'Đã đối chiếu phiên bản báo giá: giữ tiến trình sửa chữa.':intent.mode==='EXPIRY'?'Tự động hủy: quá hạn phản hồi báo giá.':intent.reason;
         await connection.execute('UPDATE tickets SET status=? WHERE id=?',[status,ticketId]);
         await recordHistory(connection,ticketId,'CANCELLING',status,note,intent.requested_by);
         await connection.execute('UPDATE cancellation_intents SET completed_at=CURRENT_TIMESTAMP,last_error=NULL,outcome=? WHERE ticket_id=?',[decided?'NOT_EXPIRED':'CANCELLED',ticketId]);
@@ -124,8 +126,14 @@ setInterval(async()=>{
     if(Date.now()-lastExpiration>60000){
       lastExpiration=Date.now();
       const [expired]=await db.query(`SELECT t.id FROM tickets t JOIN ticket_history h ON h.ticket_id=t.id AND h.to_status='QUOTED' WHERE t.status='QUOTED' GROUP BY t.id HAVING MAX(h.changed_at)<=DATE_SUB(UTC_TIMESTAMP(),INTERVAL ${responseDays} DAY) LIMIT 20`);
+      const deadlines=new Set();
+      try{
+        const response=await fetch(process.env.PARTS_URL+'/internal/quotes/expired',{headers:{'x-service-key':process.env.SERVICE_KEY},signal:AbortSignal.timeout(2500)});
+        if(response.ok)for(const row of await response.json())deadlines.add(row.ticket_id);
+      }catch(error){console.error('Quote deadlines unavailable',error.name);}
+      for(const id of deadlines)if(!expired.some(row=>row.id===id))expired.push({id});
       for(const row of expired){
-        try{await requestCancellation(row.id,'Kiểm tra thời hạn phản hồi báo giá sau '+responseDays+' ngày.',{id:null,role:'ADMIN'},true);}
+        try{await requestCancellation(row.id,'Kiểm tra thời hạn phản hồi báo giá.',{id:null,role:'ADMIN'},true,deadlines.has(row.id));}
         catch(error){if(error.status!==409)console.error('Quote expiry pending',row.id,error.name);}
       }
     }
@@ -220,7 +228,8 @@ app.get('/tickets/:id',async(req,res)=>{
   const customer=customerResult.status==='fulfilled'?{name:customerResult.value.name,phone:customerResult.value.phone}:null;
   const device=deviceResult.status==='fulfilled'?deviceResult.value:null;
   const [[pending]]=await db.execute('SELECT ticket_id FROM assignment_intents WHERE ticket_id=? AND completed_at IS NULL',[row.id]);
-  res.json({...row,customer,device,assignment_pending:Boolean(pending),actions:pending?{transitions:[],can_reassign:false}:actionsFor(req.user.role,row.status)});
+  const quotePending=await quoteWorkflow.pending(db,row.id);
+  res.json({...row,customer,device,assignment_pending:Boolean(pending),quote_pending:quotePending,actions:pending || quotePending?{transitions:[],can_reassign:false}:actionsFor(req.user.role,row.status)});
 });
 app.post('/tickets/:id/assignment',async(req,res)=>{
   if(!['ADMIN','RECEPTION'].includes(req.user.role))return res.status(403).json({error:'FORBIDDEN'});
@@ -232,6 +241,7 @@ app.post('/tickets/:id/assignment',async(req,res)=>{
     const [[ticket]]=await connection.execute('SELECT * FROM tickets WHERE id=? FOR UPDATE',[req.params.id]);
     if(!ticket){await connection.rollback();return res.status(404).json({error:'NOT_FOUND'});}
     if(!actionsFor(req.user.role,ticket.status).can_reassign){await connection.rollback();return res.status(409).json({error:'INVALID_TICKET_STATUS'});}
+    if(await quoteWorkflow.pending(connection,ticket.id)){await connection.rollback();return res.status(409).json({error:'TICKET_BUSY'});}
     const [[pending]]=await connection.execute('SELECT technician_id FROM assignment_intents WHERE ticket_id=? AND completed_at IS NULL',[ticket.id]);
     if(pending && pending.technician_id!==technician_id){await connection.rollback();return res.status(409).json({error:'TICKET_BUSY'});}
     if(!pending)await connection.execute('INSERT INTO assignment_intents(ticket_id,operation_id,technician_id,reason,requested_by,requested_by_username) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE operation_id=VALUES(operation_id),technician_id=VALUES(technician_id),reason=VALUES(reason),requested_by=VALUES(requested_by),requested_by_username=VALUES(requested_by_username),requested_at=CURRENT_TIMESTAMP,completed_at=NULL,last_error=NULL',[ticket.id,randomUUID(),technician_id,reason,req.user.id,req.user.username]);
@@ -265,7 +275,7 @@ app.patch('/tickets/:id/status',async(req,res)=>{
     const [[ticket]]=await connection.execute('SELECT * FROM tickets WHERE id=? FOR UPDATE',[req.params.id]);
     if(!ticket){await connection.rollback();return res.status(404).json({error:'NOT_FOUND'});}
     const [[pending]]=await connection.execute('SELECT ticket_id FROM assignment_intents WHERE ticket_id=? AND completed_at IS NULL',[ticket.id]);
-    if(pending){await connection.rollback();return res.status(409).json({error:'TICKET_BUSY'});}
+    if(pending || await quoteWorkflow.pending(connection,ticket.id)){await connection.rollback();return res.status(409).json({error:'TICKET_BUSY'});}
     const fromParts=Boolean(process.env.SERVICE_KEY) && req.headers['x-service-key']===process.env.SERVICE_KEY;
     if(fromParts && ticket.status===status){await connection.rollback();return res.json({id:ticket.id,status});}
     if(!canTransition(req.user.role,ticket.status,status,{fromParts})){await connection.rollback();return res.status(409).json({error:'INVALID_TRANSITION'});}

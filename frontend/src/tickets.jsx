@@ -16,6 +16,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { api } from "./api";
+import { QuoteWorkbench } from "./quotes";
 import {
   ActionForm,
   Field,
@@ -548,87 +549,6 @@ export function Intake() {
   );
 }
 
-function QuoteBuilder({ ticket, parts, onSaved }) {
-  const [lines, setLines] = useState([{ key: 0 }]),
-    [counter, setCounter] = useState(1);
-  return (
-    <ActionForm
-      submit="Phát hành báo giá"
-      onSubmit={(values) =>
-        api("/quotes", {
-          method: "POST",
-          body: {
-            ticket_id: ticket.id,
-            items: lines.map((line) => ({
-              part_id: Number(values["part-" + line.key]),
-              qty: Number(values["qty-" + line.key]),
-            })),
-          },
-        })
-      }
-      onSuccess={onSaved}
-    >
-      <p className="muted">
-        {ticket.is_warranty
-          ? "Linh kiện trong bảo hành được tính 0 đồng."
-          : "Đơn giá lấy từ danh mục linh kiện, tính bằng đồng Việt Nam."}
-      </p>
-      {lines.map((line, index) => (
-        <div className="quote-line" key={line.key}>
-          <Field label={"Linh kiện " + (index + 1)}>
-            <select name={"part-" + line.key} required defaultValue="">
-              <option value="" disabled>
-                Chọn linh kiện
-              </option>
-              {parts.map((part) => (
-                <option value={part.id} key={part.id}>
-                  {part.name} · {money(part.price)} · Còn {part.stock}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field
-            label={"Số lượng " + (index + 1)}
-            name={"qty-" + line.key}
-            type="number"
-            min={1}
-            max={1000000}
-            step={1}
-            required
-            defaultValue={1}
-          />
-          <button
-            type="button"
-            className="button quiet"
-            aria-label={"Bỏ linh kiện " + (index + 1)}
-            onClick={() =>
-              setLines(lines.filter((row) => row.key !== line.key))
-            }
-          >
-            Bỏ
-          </button>
-        </div>
-      ))}
-      <button
-        type="button"
-        className="button quiet"
-        disabled={lines.length >= 50}
-        onClick={() => {
-          setLines([...lines, { key: counter }]);
-          setCounter(counter + 1);
-        }}
-      >
-        + Thêm linh kiện
-      </button>
-      {lines.length === 0 ? (
-        <p className="muted">
-          Báo giá không dùng linh kiện có tổng tiền 0 đồng.
-        </p>
-      ) : null}
-    </ActionForm>
-  );
-}
-
 export function TicketDetail({ user }) {
   const { id } = useParams();
   const [version, setVersion] = useState(0);
@@ -639,55 +559,58 @@ export function TicketDetail({ user }) {
     const [history, quotes, notifications] = await Promise.all([
       api("/tickets/" + id + "/history"),
       api("/quotes?ticketId=" + id).catch((error) => {
-        if (ticket.status === "CANCELLING" && error.status === 503) return null;
+        if (
+          (ticket.status === "CANCELLING" || ticket.quote_pending) &&
+          error.status === 503
+        )
+          return null;
         throw error;
       }),
       api("/notifications?ticketId=" + id)
         .then((rows) => ({ rows, error: null }))
         .catch((error) => ({ rows: [], error })),
     ]);
-    const [quote, parts, technicians, assignment, notes] = await Promise.all([
-      quotes?.length
-        ? api("/quotes/" + quotes[0].id).catch((error) => {
-            if (ticket.status === "CANCELLING" && error.status === 503)
-              return null;
-            throw error;
-          })
-        : null,
-      user.role !== "CUSTOMER"
-        ? api("/parts").catch((error) => {
-            if (ticket.status === "CANCELLING" && error.status === 503)
-              return [];
-            throw error;
-          })
-        : [],
-      staff ? api("/auth/technicians") : [],
-      user.role !== "CUSTOMER"
-        ? api("/assignments/" + id).catch((err) => {
-            if (
-              err.status === 404 ||
-              (ticket.assignment_pending && err.status === 503)
-            )
-              return null;
-            throw err;
-          })
-        : null,
-      api("/technician-tickets/" + id).catch((err) => {
-        if (
-          err.status === 403 ||
-          err.status === 404 ||
-          (ticket.assignment_pending && err.status === 503)
-        )
-          return null;
-        throw err;
-      }),
-    ]);
+    const [quoteVersions, parts, technicians, assignment, notes] =
+      await Promise.all([
+        quotes?.length
+          ? Promise.all(quotes.map((row) => api("/quotes/" + row.id)))
+          : [],
+        user.role !== "CUSTOMER"
+          ? api("/parts").catch((error) => {
+              if (
+                (ticket.status === "CANCELLING" || ticket.quote_pending) &&
+                error.status === 503
+              )
+                return [];
+              throw error;
+            })
+          : [],
+        staff ? api("/auth/technicians") : [],
+        user.role !== "CUSTOMER"
+          ? api("/assignments/" + id).catch((err) => {
+              if (
+                err.status === 404 ||
+                (ticket.assignment_pending && err.status === 503)
+              )
+                return null;
+              throw err;
+            })
+          : null,
+        api("/technician-tickets/" + id).catch((err) => {
+          if (
+            err.status === 403 ||
+            err.status === 404 ||
+            (ticket.assignment_pending && err.status === 503)
+          )
+            return null;
+          throw err;
+        }),
+      ]);
     return {
       ticket,
       history,
-      quote,
-      quoteUnavailable:
-        quotes === null || (Boolean(quotes?.length) && quote === null),
+      quotes: quoteVersions,
+      quoteUnavailable: quotes === null,
       notifications: notifications.rows,
       notificationError: notifications.error,
       parts,
@@ -701,12 +624,17 @@ export function TicketDetail({ user }) {
   useEffect(() => {
     if (
       state.data?.ticket.status !== "CANCELLING" &&
-      !state.data?.ticket.assignment_pending
+      !state.data?.ticket.assignment_pending &&
+      !state.data?.ticket.quote_pending
     )
       return;
     const timer = setInterval(refresh, 3000);
     return () => clearInterval(timer);
-  }, [state.data?.ticket.status, state.data?.ticket.assignment_pending]);
+  }, [
+    state.data?.ticket.status,
+    state.data?.ticket.assignment_pending,
+    state.data?.ticket.quote_pending,
+  ]);
   return (
     <>
       <Link className="text-link back-link" to="/tickets">
@@ -716,7 +644,7 @@ export function TicketDetail({ user }) {
         {({
           ticket,
           history,
-          quote,
+          quotes,
           quoteUnavailable,
           notifications,
           notificationError,
@@ -997,120 +925,14 @@ export function TicketDetail({ user }) {
                       <Empty>
                         Đang chờ kết nối lại dịch vụ kho để cập nhật báo giá.
                       </Empty>
-                    ) : quote ? (
-                      <>
-                        <div className="quote-summary">
-                          <div>
-                            <span>Báo giá #{quote.id}</span>
-                            <strong>{money(quote.total)}</strong>
-                          </div>
-                          <span className="status">
-                            {
-                              {
-                                PENDING: "Chờ khách duyệt",
-                                APPROVED: "Đã duyệt",
-                                REJECTED: "Đã từ chối",
-                                CANCELLED: "Đã hủy báo giá",
-                              }[quote.status]
-                            }
-                          </span>
-                        </div>
-                        <div className="table-scroll">
-                          <table>
-                            <thead>
-                              <tr>
-                                <th>Linh kiện</th>
-                                <th>Số lượng</th>
-                                <th>Đơn giá</th>
-                                <th>Thành tiền</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {quote.items.map((item) => (
-                                <tr key={item.part_id}>
-                                  <td>
-                                    {parts.find(
-                                      (row) => row.id === item.part_id,
-                                    )?.name ||
-                                      item.name ||
-                                      "Linh kiện #" + item.part_id}
-                                  </td>
-                                  <td>{item.qty}</td>
-                                  <td>{money(item.price)}</td>
-                                  <td>{money(item.price * item.qty)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                        {user.role === "CUSTOMER" &&
-                        ticket.status === "QUOTED" &&
-                        !ticket.assignment_pending ? (
-                          <div className="decision-forms">
-                            {quote.status !== "REJECTED" ? (
-                              <ActionForm
-                                submit={
-                                  quote.status === "APPROVED"
-                                    ? "Đồng bộ duyệt giá"
-                                    : "Đồng ý báo giá"
-                                }
-                                onSubmit={() =>
-                                  api("/quotes/" + quote.id + "/approve", {
-                                    method: "PATCH",
-                                    body: {},
-                                  })
-                                }
-                                onSuccess={refresh}
-                              />
-                            ) : null}
-                            {quote.status !== "APPROVED" ? (
-                              <ActionForm
-                                submit={
-                                  quote.status === "REJECTED"
-                                    ? "Đồng bộ từ chối"
-                                    : "Từ chối báo giá"
-                                }
-                                onSubmit={() =>
-                                  api("/quotes/" + quote.id + "/reject", {
-                                    method: "PATCH",
-                                    body: {},
-                                  })
-                                }
-                                onSuccess={refresh}
-                              />
-                            ) : null}
-                          </div>
-                        ) : null}
-                        {staff &&
-                        quote.status === "PENDING" &&
-                        ticket.status === "DIAGNOSING" ? (
-                          <ActionForm
-                            submit="Đồng bộ phát hành báo giá"
-                            onSubmit={() =>
-                              api("/quotes", {
-                                method: "POST",
-                                body: {
-                                  ticket_id: ticket.id,
-                                  items: quote.items.map(
-                                    ({ part_id, qty }) => ({ part_id, qty }),
-                                  ),
-                                },
-                              })
-                            }
-                            onSuccess={refresh}
-                          />
-                        ) : null}
-                      </>
-                    ) : staff &&
-                      !ticket.assignment_pending &&
-                      ticket.status === "DIAGNOSING" ? (
-                      <QuoteBuilder
+                    ) : (
+                      <QuoteWorkbench
                         ticket={ticket}
+                        quotes={quotes}
                         parts={parts}
+                        user={user}
                         onSaved={refresh}
                       />
-                    ) : (
-                      <Empty>Chưa có báo giá cho phiếu này.</Empty>
                     )}
                   </Panel>
                   {ticket.actions?.transitions.includes("CANCELLED") ? (
