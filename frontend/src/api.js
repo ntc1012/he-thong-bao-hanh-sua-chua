@@ -1,4 +1,21 @@
 const messages = {
+  PART_ARCHIVED:
+    "Linh kiện đã ngừng bán. Hãy chọn linh kiện khác cho báo giá mới.",
+  SKU_EXISTS: "Mã SKU đã tồn tại. Hãy dùng mã khác hoặc mở linh kiện đang có.",
+  INVALID_SKU: "Mã SKU chỉ gồm chữ, số, dấu chấm, gạch ngang hoặc gạch dưới.",
+  STALE_PART: "Linh kiện vừa được cập nhật. Hãy tải lại kho trước khi lưu.",
+  STALE_STOCK:
+    "Kho vừa có biến động mới. Hãy tải lại kho, kiểm tra số tồn rồi kiểm kê lại.",
+  STALE_SUPPLIER:
+    "Nhà cung cấp vừa được cập nhật. Hãy tải lại kho trước khi lưu.",
+  SUPPLIER_ARCHIVED:
+    "Nhà cung cấp đã ngừng hợp tác. Hãy chọn nhà cung cấp khác.",
+  SUPPLIER_NOT_FOUND: "Không tìm thấy nhà cung cấp. Hãy tải lại kho.",
+  OPERATION_CONFLICT:
+    "Yêu cầu này đã được ghi nhận với nội dung khác. Hãy tải lại kho để kiểm tra.",
+  OPERATION_ID_REQUIRED:
+    "Yêu cầu chưa có mã thao tác hợp lệ. Hãy tải lại trang.",
+  STOCK_LIMIT: "Số tồn vượt giới hạn cho phép. Vui lòng kiểm tra số lượng.",
   ACCOUNT_DISABLED: "Tài khoản đã bị khóa. Vui lòng liên hệ quản lý.",
   PASSWORD_CHANGE_REQUIRED: "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục.",
   CURRENT_PASSWORD_INCORRECT: "Mật khẩu hiện tại chưa đúng. Vui lòng nhập lại.",

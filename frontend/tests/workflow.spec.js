@@ -162,10 +162,7 @@ test("four roles complete a repair through the React interface", async ({
     .getByRole("button", { name: "Lưu linh kiện", exact: true })
     .click();
   await expect(
-    admin.page.getByRole("cell", {
-      name: "Linh kiện UI " + unique,
-      exact: false,
-    }),
+    admin.page.getByRole('row').filter({hasText:'Linh kiện UI '+unique}),
   ).toBeVisible();
   const reception = await login("reception", process.env.RECEPTION_PASSWORD);
   await reception.page

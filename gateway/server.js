@@ -12,7 +12,7 @@ export function createGateway(customerUrl) {
     const health=req.method==='GET' && path==='/api/customers/health';
     const account=/^\/api\/auth\/(login|register|me|session|password|users(?:\/\d+(?:\/(?:reset-password|revoke-sessions))?)?|technicians)$/.test(path);
     const customerAccount=req.method==='POST' && path==='/api/customer-accounts';
-    const parts=/^\/api\/(parts|quotes(?:\/\d+(?:\/(?:approve|reject|publish|retract))?)?)$/.test(path);
+    const parts=/^\/api\/(parts(?:\/\d+(?:\/stock-movements)?)?|suppliers(?:\/\d+)?|quotes(?:\/\d+(?:\/(?:approve|reject|publish|retract))?)?)$/.test(path);
     const notifications=req.method==='GET' && path==='/api/notifications';
     const technician=/^\/api\/(assignments(?:\/\d+)?|diagnoses|progress|technicians\/\d+\/tickets|technician-tickets\/\d+)$/.test(path);
     const customers=/^\/api\/customers(?:\/\d+)?$/.test(path);

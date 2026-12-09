@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "./api";
 import { UserManagement } from "./accounts";
+import { Inventory } from "./inventory";
 import {
   ActionForm,
   Field,
@@ -19,13 +20,12 @@ export function Administration() {
     [selectedUser, setSelectedUser] = useState(null);
   const refresh = () => setVersion((value) => value + 1);
   const state = useLoad(async () => {
-    const [users, parts, policies, customers] = await Promise.all([
+    const [users, policies, customers] = await Promise.all([
       api("/auth/users"),
-      api("/parts"),
       api("/warranty/policies"),
       api("/customers"),
     ]);
-    return { users, parts, policies, customers };
+    return { users, policies, customers };
   }, [version]);
   return (
     <>
@@ -55,7 +55,7 @@ export function Administration() {
         ))}
       </div>
       <LoadState state={state}>
-        {({ users, parts, policies, customers }) => (
+        {({ users, policies, customers }) => (
           <>
             {tab === "users" ? (
               <div className="management-grid">
@@ -155,88 +155,7 @@ export function Administration() {
                 </Panel>
               </div>
             ) : null}
-            {tab === "parts" ? (
-              <div className="management-grid">
-                <Panel title="Danh mục linh kiện">
-                  {parts.length ? (
-                    <div className="table-scroll">
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>Linh kiện</th>
-                            <th>Đơn giá</th>
-                            <th>Tồn kho</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {parts.map((part) => (
-                            <tr key={part.id}>
-                              <td>
-                                <strong>{part.name}</strong>
-                                <small>#{part.id}</small>
-                              </td>
-                              <td>{money(part.price)}</td>
-                              <td>
-                                <span
-                                  className={
-                                    part.stock === 0 ? "stock-empty" : ""
-                                  }
-                                >
-                                  {part.stock}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <Empty>Chưa có linh kiện trong danh mục.</Empty>
-                  )}
-                </Panel>
-                <Panel title="Thêm linh kiện">
-                  <ActionForm
-                    submit="Lưu linh kiện"
-                    onSubmit={(values) =>
-                      api("/parts", {
-                        method: "POST",
-                        body: {
-                          name: values.name,
-                          price: Number(values.price),
-                          stock: Number(values.stock),
-                        },
-                      })
-                    }
-                    onSuccess={refresh}
-                  >
-                    <Field
-                      label="Tên linh kiện"
-                      name="name"
-                      required
-                      maxLength={120}
-                    />
-                    <Field
-                      label="Đơn giá (đồng)"
-                      name="price"
-                      type="number"
-                      min={0}
-                      max={1000000000}
-                      step={1}
-                      required
-                    />
-                    <Field
-                      label="Số lượng tồn"
-                      name="stock"
-                      type="number"
-                      min={0}
-                      max={1000000}
-                      step={1}
-                      required
-                    />
-                  </ActionForm>
-                </Panel>
-              </div>
-            ) : null}
+            {tab === "parts" ? <Inventory users={users} /> : null}
             {tab === "warranty" ? (
               <div className="management-grid">
                 <Panel title="Chính sách hiện tại">

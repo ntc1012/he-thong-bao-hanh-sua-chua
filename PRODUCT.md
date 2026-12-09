@@ -24,6 +24,8 @@ Lễ tân và quản lý được phân công lại phiếu đang xử lý, lưu
 
 ## Capabilities and Constraints
 
+Quản lý kho theo SKU, nhà cung cấp, giá bán và giá vốn tham chiếu; nhập/xuất/kiểm kê lưu người thao tác, lý do và tồn trước/sau. Tồn thấp có ngưỡng cấu hình. Ngừng bán chặn báo giá mới; báo giá đã phát hành giữ nguyên giá. Giá nhập lưu theo từng biến động, không tự đổi giá vốn danh mục.
+
 React và Vite gọi REST API qua Gateway. Backend gồm các service Node.js với DB MySQL riêng. Token có hạn một giờ và phiên giao diện được lưu trong sessionStorage. Báo giá được duyệt bởi khách sở hữu phiếu, trừ kho trong giao dịch và chống trừ lặp. Notification hiện dùng kênh log với cơ chế gửi lại. Mỗi phiếu lưu nhiều phiên bản báo giá và báo giá bổ sung; bản đã duyệt được giữ nguyên, kỹ thuật viên soạn nháp và lễ tân hoặc quản lý phát hành; linh kiện trong bảo hành được tính 0 đồng.
 
 Giao diện dùng tiếng Việt và hỗ trợ bốn vai trò. Thanh toán trực tuyến, ứng dụng mobile riêng và báo cáo phân tích nâng cao nằm ngoài phạm vi đề tài. Chủ đề được yêu cầu ở lượt hiện tại chưa mô tả thêm, mặc định suy ra từ đề tài là trung tâm bảo hành và sửa chữa thiết bị, đang chờ người dùng bổ sung nếu cần.

@@ -10,6 +10,7 @@
 - Lễ tân/quản lý phát hành báo giá gồm linh kiện, công, phí, giảm giá, thuế và hạn phản hồi. Lưu nhiều phiên bản, giữ nguyên bản đã duyệt và hỗ trợ báo giá bổ sung.
 - Khách hàng xem phiếu của mình, duyệt hoặc từ chối báo giá. Tra cứu trạng thái công khai bằng mã phiếu.
 - Trừ kho khi khách duyệt; hủy phiếu đủ điều kiện kèm lý do và hoàn kho đúng một lần. Yêu cầu báo giá, phân công và hủy được tự tiếp tục sau mất kết nối.
+- Quản lý kho theo SKU: nhập/xuất, kiểm kê có lý do, giá bán/giá vốn, ngừng bán, nhà cung cấp, cảnh báo tồn thấp và lịch sử biến động.
 - Hoàn tất sửa chữa, xác nhận trả máy và xem lịch sử, thông báo trong hệ thống.
 
 ## Cài và chạy
@@ -57,4 +58,4 @@ docker compose down
 
 ## Giới hạn hiện tại
 
-Bản hiện tại phục vụ dùng thử trên máy local; P0 chưa hoàn tất toàn bộ. Thông báo mới hiển thị trong hệ thống và ghi log, chưa gửi email/SMS/Zalo thật. Chưa có thanh toán trực tuyến, duyệt giá bằng link/OTP hoặc quản lý kho đầy đủ.
+Bản hiện tại phục vụ dùng thử trên máy local; P0 chưa hoàn tất toàn bộ. Thông báo mới hiển thị trong hệ thống và ghi log, chưa gửi email/SMS/Zalo thật. Chưa có thanh toán trực tuyến hoặc duyệt giá bằng link/OTP.

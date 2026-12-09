@@ -1,9 +1,83 @@
 /* Service-centre theme. Layout primitives remain in style.css. */
+.inventory-workspace {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.inventory-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+.inventory-layout > *,
+.inventory-layout .stack {
+  min-width: 0;
+}
+.inventory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.inventory-filters {
+  margin-bottom: 20px;
+}
+.inventory-detail .panel-heading {
+  flex-wrap: wrap;
+}
+.inventory-detail h2 {
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stock-operation,
+.inventory-history {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.inventory-detail h3 {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+.stock-balance {
+  font-size: 18px;
+  font-weight: 600;
+}
+.stock-operation .inventory-actions {
+  margin-bottom: 20px;
+}
+.inventory-history > .field {
+  max-width: 280px;
+  margin-bottom: 18px;
+}
+.stock-history {
+  min-width: 760px;
+}
+.stock-history td:last-child {
+  min-width: 200px;
+  max-width: 340px;
+  overflow-wrap: anywhere;
+}
+.inventory-history > .button {
+  margin-top: 16px;
+}
+@media (max-width: 1100px) {
+  .inventory-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .account-page {
   max-width: 720px;
 }
-.account-user-panel .panel-heading { flex-wrap: wrap; }
-.account-user-panel h2 { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.account-user-panel .panel-heading {
+  flex-wrap: wrap;
+}
+.account-user-panel h2 {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .account-gate {
   width: min(100%, 560px);
   margin-inline: auto;

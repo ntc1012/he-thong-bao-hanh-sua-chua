@@ -3,6 +3,7 @@ import mysql from 'mysql2/promise';
 import {randomUUID} from 'node:crypto';
 import {migrateQuotes} from './quote-schema.mjs';
 import {priceQuote,decisionStatus,fail} from './quote-rules.mjs';
+import {migrateInventory,installInventoryRoutes,moveStock} from './inventory.mjs';
 
 const db=mysql.createPool({host:process.env.DB_HOST,user:process.env.DB_USER,database:process.env.DB_NAME,password:process.env.DB_PASSWORD,dateStrings:true});
 const app=express();
@@ -12,6 +13,7 @@ await db.query('CREATE TABLE IF NOT EXISTS quotes(id INT UNSIGNED AUTO_INCREMENT
 await db.query('CREATE TABLE IF NOT EXISTS quote_items(quote_id INT UNSIGNED NOT NULL,part_id INT UNSIGNED NOT NULL,qty INT UNSIGNED NOT NULL,price INT UNSIGNED NOT NULL,PRIMARY KEY(quote_id,part_id),FOREIGN KEY(quote_id) REFERENCES quotes(id),FOREIGN KEY(part_id) REFERENCES parts(id))');
 await db.query('CREATE TABLE IF NOT EXISTS quote_ticket_state(ticket_id INT UNSIGNED PRIMARY KEY,cancelled BOOLEAN NOT NULL DEFAULT FALSE)');
 await db.query('CREATE TABLE IF NOT EXISTS stock_movements(id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,part_id INT UNSIGNED NOT NULL,type VARCHAR(16) NOT NULL,qty INT UNSIGNED NOT NULL,ref_type VARCHAR(32) NOT NULL,ref_id INT UNSIGNED NOT NULL,operation_key VARCHAR(100) UNIQUE NOT NULL,created_by INT UNSIGNED NULL,note VARCHAR(1000),created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(part_id) REFERENCES parts(id))');
+await migrateInventory(db);
 await migrateQuotes(db);
 const staff=user=>['ADMIN','RECEPTION'].includes(user.role);
 const serviceKey=(req,res,next)=>{
@@ -61,6 +63,7 @@ async function pricedItems(connection,items,warranty){
   for(const id of [...partIds].sort((a,b)=>a-b)){
     const [[part]]=await connection.execute('SELECT * FROM parts WHERE id=? FOR SHARE',[id]);
     if(!part)fail('PART_NOT_FOUND',422);
+    if(part.archived)fail('PART_ARCHIVED',409);
     catalog.set(id,part);
   }
   for(const row of items){
@@ -114,6 +117,11 @@ app.post('/internal/quotes/:id/apply',serviceKey,async(req,res)=>{
       if(action==='PUBLISH'){
         if(quote.status!=='DRAFT')fail('QUOTE_NOT_DRAFT');
         if(quote.draft_revision!==expected_revision)fail('STALE_DRAFT');
+        const proposed=(await linesFor(connection,quote_id)).filter(row=>row.kind==='PART').sort((a,b)=>a.part_id-b.part_id);
+        for(const item of proposed){
+          const [[part]]=await connection.execute('SELECT archived FROM parts WHERE id=? FOR SHARE',[item.part_id]);
+          if(!part || part.archived)fail('PART_ARCHIVED',409);
+        }
         if(quote.valid_until<=new Date().toISOString().slice(0,19).replace('T',' '))fail('QUOTE_EXPIRED');
         if((pending?.id || null)!==quote.replaces_quote_id)fail('STALE_QUOTE');
         const [[approved]]=await connection.execute("SELECT id FROM quotes WHERE ticket_id=? AND status='APPROVED' LIMIT 1",[ticket_id]);
@@ -132,9 +140,8 @@ app.post('/internal/quotes/:id/apply',serviceKey,async(req,res)=>{
         if(action==='APPROVE'){
           const items=(await linesFor(connection,quote_id)).filter(row=>row.kind==='PART').sort((a,b)=>a.part_id-b.part_id);
           for(const item of items){
-            const [changed]=await connection.execute('UPDATE parts SET stock=stock-? WHERE id=? AND stock>=?',[item.qty,item.part_id,item.qty]);
-            if(!changed.affectedRows)fail('INSUFFICIENT_STOCK');
-            await connection.execute("INSERT INTO stock_movements(part_id,type,qty,ref_type,ref_id,operation_key,created_by,note) VALUES(?,'OUT',?,'QUOTE',?,?,?,'Khách đã duyệt báo giá')",[item.part_id,item.qty,quote_id,'approve:'+quote_id+':'+item.part_id,actor_id]);
+            const [[part]]=await connection.execute('SELECT * FROM parts WHERE id=? FOR UPDATE',[item.part_id]);
+            await moveStock(connection,part,-item.qty,{type:'OUT',ref_type:'QUOTE',ref_id:quote_id,operation_key:'approve:'+quote_id+':'+item.part_id,actor_id,reason:'Khách đã duyệt báo giá'});
           }
         }
         await connection.execute('UPDATE quotes SET status=?,decided_at=UTC_TIMESTAMP() WHERE id=?',[desired,quote_id]);
@@ -172,8 +179,8 @@ app.post('/internal/tickets/:id/cancel',serviceKey,async(req,res)=>{
       if(quote.status==='APPROVED'){
         const items=(await linesFor(connection,quote.id)).filter(row=>row.kind==='PART').sort((a,b)=>a.part_id-b.part_id);
         for(const item of items){
-          await connection.execute('UPDATE parts SET stock=stock+? WHERE id=?',[item.qty,item.part_id]);
-          await connection.execute("INSERT INTO stock_movements(part_id,type,qty,ref_type,ref_id,operation_key,created_by,note) VALUES(?,'RETURN',?,'QUOTE',?,?,?,?)",[item.part_id,item.qty,quote.id,'cancel:'+quote.id+':'+item.part_id,actor,reason.trim()]);
+          const [[part]]=await connection.execute('SELECT * FROM parts WHERE id=? FOR UPDATE',[item.part_id]);
+          await moveStock(connection,part,item.qty,{type:'RETURN',ref_type:'QUOTE',ref_id:quote.id,operation_key:'cancel:'+quote.id+':'+item.part_id,actor_id:actor,reason:reason.trim()});
         }
       }
       if(!['CANCELLED','SUPERSEDED','DISCARDED'].includes(quote.status))await connection.execute("UPDATE quotes SET status=?,decided_at=COALESCE(decided_at,UTC_TIMESTAMP()) WHERE id=?",[expiry_only && quote.status==='PENDING'?'EXPIRED':'CANCELLED',quote.id]);
@@ -188,17 +195,7 @@ app.use(async(req,res,next)=>{
   if(!identity.ok)return res.status(401).json({error:'INVALID_TOKEN'});
   req.user=await identity.json();next();
 });
-app.get('/parts',async(req,res)=>{
-  if(!staff(req.user) && req.user.role!=='TECHNICIAN')return res.status(403).json({error:'FORBIDDEN'});
-  const [rows]=await db.query('SELECT * FROM parts ORDER BY id');res.json(rows);
-});
-app.post('/parts',async(req,res)=>{
-  if(req.user.role!=='ADMIN')return res.status(403).json({error:'FORBIDDEN'});
-  const {name,price,stock}=req.body || {};
-  if(typeof name!=='string' || !name.trim() || name.length>120 || !Number.isSafeInteger(price) || price<0 || price>1e9 || !Number.isSafeInteger(stock) || stock<0 || stock>1e6)return res.status(400).json({error:'INVALID_FIELDS'});
-  const [result]=await db.execute('INSERT INTO parts(name,price,stock) VALUES(?,?,?)',[name.trim(),price,stock]);
-  res.status(201).json({id:result.insertId,name:name.trim(),price,stock});
-});
+installInventoryRoutes(app,db,transaction);
 app.post('/quotes',async(req,res)=>{
   if(!staff(req.user) && !(req.user.role==='TECHNICIAN' && req.body?.draft===true))return res.status(403).json({error:'FORBIDDEN'});
   const {ticket_id,items,draft=false,request_key=randomUUID(),discount=0,tax=0,valid_until}=req.body || {};
@@ -293,5 +290,5 @@ app.patch(['/quotes/:id/approve','/quotes/:id/reject'],async(req,res)=>{
   if(quote.status===(action==='APPROVE'?'APPROVED':'REJECTED'))return res.json(quote);
   await command(quote,action,req,res);
 });
-app.use((error,req,res,next)=>{res.status(error.code==='ER_DUP_ENTRY'?409:error.status || 503).json({error:error.status?error.code:'REQUEST_FAILED'});});
+app.use((error,req,res,next)=>{res.status(error.code==='ER_DUP_ENTRY'?409:error.status || 503).json({error:error.code==='ER_DUP_ENTRY'?(error.sqlMessage?.includes('part_sku')?'SKU_EXISTS':'ALREADY_EXISTS'):error.status?error.code:'REQUEST_FAILED'});});
 app.listen(Number(process.env.PORT));
